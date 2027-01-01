@@ -1,7 +1,9 @@
 __pycache__/
 *.pyc
 .venv/
-# Never commit data of a running copy
+# Never commit data or secrets of a running copy
+secrets/
+compose.override.yaml
 data/
 fan-logs/
 fanctl.json

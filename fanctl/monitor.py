@@ -7,7 +7,7 @@ import threading
 import time
 
 from .i18n import Refused, T, message_of
-from .ipmi import IpmiError, parse_sdr, parse_thresholds
+from .ipmi import IpmiError, Rejected, parse_sdr, parse_thresholds
 from .racadm import RacadmError
 
 SLOW = 60    # seconds between percentage reads when each one needs a new sign-in
@@ -26,6 +26,8 @@ class Monitor:
         self.first = 0                   # serial number of history[0]
         self.error, self.last_ok, self.message = "", None, ""
         self.mode, self.percent, self.auto_proven = "unknown", None, False
+        self.rejected = False            # the BMC refused the password, so nothing signs in until something changes
+        self.percent_thread = None
         self.touched = False             # whether this run sent a control command
         self.folder = folder or os.path.expanduser("~/fan-logs")
         os.makedirs(self.folder, exist_ok=True)
@@ -59,15 +61,17 @@ class Monitor:
 
     def poll(self):
         try:
+            if self.error:  # find out whether the password is the reason, before anything repeats a wrong one
+                self.ipmi.mc_info()
             rows = parse_sdr(self.ipmi.run("sdr", "elist", "full")[1])
             if not rows:
                 raise IpmiError(T("沒有讀到感測器", "no sensors could be read"))
         except IpmiError as e:
             with self.lock:
-                self.error = e.message
+                self.error, self.rejected = e.message, isinstance(e, Rejected)
             return False
         with self.lock:
-            self.error, self.rows, self.last_ok = "", rows, time.time()
+            self.error, self.rejected, self.rows, self.last_ok = "", False, rows, time.time()
             self.history.append({"t": self.last_ok, "mode": self.mode, "percent": self.percent,
                                  "v": {r["name"]: r["value"] for r in rows if r["kind"] != "other"}})
             if len(self.history) > KEEP:
@@ -88,7 +92,7 @@ class Monitor:
                         self.thresholds = t or {(None, 0): {}}
                 except IpmiError:
                     pass
-            self.wake.wait(max(1, (self.every if ok else max(self.every, 30)) - (time.time() - started)))
+            self.wake.wait(None if self.rejected else max(1, (self.every if ok else max(self.every, 30)) - (time.time() - started)))
 
     def poll_percent(self):
         """Read every fan's percentage. Returns False when it must not be tried again."""
@@ -119,8 +123,23 @@ class Monitor:
             first = False
 
     def start(self):
-        for f in (self.loop, self.loop_percent):
-            threading.Thread(target=f, daemon=True).start()
+        threading.Thread(target=self.loop, daemon=True).start()
+        self._start_percent()
+
+    def _start_percent(self):
+        if not self.percent_thread or not self.percent_thread.is_alive():
+            self.percent_thread = threading.Thread(target=self.loop_percent, daemon=True)
+            self.percent_thread.start()
+
+    def new_password(self, user, password):
+        """Go on with another password, keeping the readings and the control state."""
+        for x in (self.ipmi, self.module.percent_reader):
+            if x:
+                x.user, x._password = user, password
+        with self.lock:
+            self.rejected = False
+        self._start_percent()
+        self.refresh()
 
     def refresh(self):
         self.wake.set()
@@ -194,7 +213,7 @@ class Monitor:
             return {"ip": self.ipmi.ip, "user": self.ipmi.user, "vendor": m.vendor, "model": m.identity["model"],
                     "firmware": m.identity["firmware"], "can_control": m.can_control, "reason": m.reason,
                     "auto_proven": self.auto_proven, "mode": self.mode, "percent": self.percent, "message": self.message,
-                    "error": self.error, "last_ok": self.last_ok, "percent_ok": self.percent_ok if self.percents else None,
+                    "error": self.error, "rejected": self.rejected, "last_ok": self.last_ok, "percent_ok": self.percent_ok if self.percents else None,
                     "percent_error": self.percent_error, "every": self.every, "hot": hot, "rows": rows,
                     "next": self.first + len(self.history),
                     "history": [] if since is None else self.history[max(0, since - self.first):]}

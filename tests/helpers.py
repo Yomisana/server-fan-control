@@ -36,10 +36,12 @@ class Case(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.tmp = d.name
+        self.simulators = []
 
     def run_simulator(self, name, *args):
         p = subprocess.Popen([SIMULATORS, os.path.join(HERE, name)] + [str(a) for a in args],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.simulators.append(p)
         self.addCleanup(p.wait)
         self.addCleanup(p.kill)
         return p

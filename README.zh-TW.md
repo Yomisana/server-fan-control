@@ -69,13 +69,66 @@ python3 -m fanctl
 ## 密碼
 
 - 伺服器的密碼不會傳回瀏覽器、不會寫進紀錄，也不會出現在指令列。
-- 密碼只留在記憶體，除非你勾選「記住這個密碼」。記住的密碼會用登入密碼產生的金鑰加密。服務重新啟動後，要有人登入才能使用。
+- 密碼只留在記憶體，除非你勾選「記住這個密碼」，或設定了下面的密碼來源。記住的密碼會用登入密碼產生的金鑰加密。服務重新啟動後，要有人登入才能使用。
 - 登入密碼以加鹽的 PBKDF2 雜湊保存。同一個位址連續輸錯五次，要等一分鐘。
 - 忘記登入密碼時，請停止服務，刪除資料磁碟區裡的 `fanctl.json`。伺服器清單和記住的密碼會一起消失。
 - 連線會用服務自己產生的憑證加密。前面有自己的 HTTPS 代理時，請用 `--http`，並讓代理原樣傳遞 `Host` 標頭。
+- 伺服器拒絕過的密碼不會自動重試，避免帳號被鎖。
 - 第一次用 ssh 連到伺服器時，會信任它給的金鑰。之後金鑰如果變了，就會拒絕連線。
 
 紀錄是資料磁碟區裡的 CSV 檔，每台伺服器每天一個，保留 30 天。可以用 `--keep-days` 修改。
+
+## 搭配密碼管理工具
+
+有兩種方式，可以同時用。
+
+### 用瀏覽器擴充功能填網頁
+
+執行服務的機器上不會存任何密碼，重新啟動後要有人再填一次。網頁登入用固定的帳號 `server-fan-control`，表單也標示清楚，讓密碼管理工具分得出網頁登入和伺服器的密碼。如果項目當初是存給 iDRAC 自己的網址，在這裡可能不會自動建議。請在擴充功能裡搜尋，或把這個網頁的位址加進那個項目。
+
+### 讓服務自己讀密碼
+
+服務重新啟動後會自己連線，不用等人登入。每台伺服器用 `--server IP 帳號 來源` 指定。來源有兩種：
+
+- 檔案的完整路徑，例如 Docker secret 的 `/run/secrets/r720`。能把密碼寫成檔案的密碼管理工具或憑證庫都可以用。
+- 1Password 的 secret reference：`op://保險庫/項目/欄位`。
+
+設定請寫在 `compose.override.yaml`。Docker Compose 會自己讀它，git 也會忽略它。用 1Password 的步驟：
+
+1. 另開一個保險庫，例如 `Servers`，只放伺服器的密碼。服務帳號讀不到 Personal、Private、Employee 保險庫，也讀不到預設的 Shared 保險庫。
+2. [建立服務帳號](https://www.1password.dev/service-accounts/get-started)，只給它讀取這個保險庫的權限。權杖只會顯示一次。
+3. 在這個專案的資料夾裡，把權杖存成只有服務讀得到的檔案。貼上時畫面不會顯示。
+
+```bash
+mkdir -p -m 700 secrets
+read -rsp 'Token: ' T && printf %s "$T" | sudo install -m 400 -o 10001 /dev/stdin secrets/op_token; unset T
+```
+
+4. 寫好 `compose.override.yaml`，換成你的位址、帳號和 reference，再執行 `docker compose up -d --build`。
+
+```yaml
+# compose.override.yaml
+services:
+  fans:
+    build:
+      target: with-1password
+    command: ["--server", "192.0.2.10", "root", "op://Servers/R720/password"]
+    secrets: [op_token]
+secrets:
+  op_token:
+    file: ./secrets/op_token
+```
+
+改用檔案時，拿掉 `target`，用同樣的方式把密碼存到 `secrets/r720`，secret 的名稱寫 `r720`，來源寫 `/run/secrets/r720`。
+
+要知道的事：
+
+- **權杖會留在那台機器上。** 有 root 權限的人讀得到它，也就讀得到那個保險庫的全部內容。你隨時可以在 1Password.com 撤銷。
+- 服務在啟動時讀密碼，伺服器拒絕目前的密碼時會再讀一次。來源換成新密碼後，最慢 15 分鐘會用上，按「現在再試一次」就會立刻重讀。
+- 來源不能從網頁設定或修改，所以只有網頁登入密碼的人，沒辦法把密碼送到別的地方。
+- 不支援 1Password Connect。
+
+不用 Docker 時，`python3 -m fanctl --server 192.0.2.10 root "op://Private/R720/password"` 會透過 [`op` 指令](https://www.1password.dev/cli/app-integration/)問你電腦上的 1Password App，不需要權杖。
 
 ## 加入新的廠牌
 

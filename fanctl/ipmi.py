@@ -17,6 +17,10 @@ class IpmiError(Problem):
     pass
 
 
+class Rejected(IpmiError):
+    """The BMC said that the user name or password is wrong, so the same ones must not be tried again and again."""
+
+
 def find_ipmitool():
     for p in (shutil.which("ipmitool"),) + PLACES:
         if p and os.access(p, os.X_OK):
@@ -51,6 +55,18 @@ class Ipmi:
         if code != 0:
             raise IpmiError(err or "ipmitool exit code %d" % code)
 
+    def mc_info(self):
+        """One sign-in. Returns the text of `mc info`, raises Rejected when the password is wrong, or else IpmiError."""
+        _, info, err = self.run("-v", "mc", "info")  # only -v tells a wrong password from a BMC that does not answer
+        if field(info, "Manufacturer ID"):
+            return info
+        if re.search(r"RAKP \d (HMAC is|message has) invalid|unauthorized name|invalid integrity check value", err):
+            raise Rejected(T("伺服器不接受這組帳號和密碼。為了避免帳號被鎖，工具不會自動重試。",
+                             "The server refused this user name and password. They are not tried again automatically, so that the account is not locked."))
+        raise IpmiError(T("連不上：%s。請確認 IP、帳號和密碼，還有管理介面的 IPMI Over LAN 是開啟的。",
+                          "Could not connect: %s. Check the IP address, user name and password, and that IPMI over LAN is on.",
+                          err.splitlines()[-1] if err else T("沒有回應", "no answer")))
+
 
 def field(text, *names):
     for n in names:
@@ -62,17 +78,13 @@ def field(text, *names):
 
 def identify(ipmi):
     """Return dict(vendor_id, model, firmware), or raise IpmiError."""
-    _, info, err = ipmi.run("mc", "info")
-    vid = field(info, "Manufacturer ID").split()
-    if not vid or not vid[0].isdigit():
-        last = err.splitlines()[-1] if err else T("沒有回應", "no answer")
-        raise IpmiError(T("連不上：%s。請確認 IP、帳號和密碼，還有管理介面的 IPMI Over LAN 是開啟的。",
-                          "Could not connect: %s. Check the IP address, user name and password, and that IPMI over LAN is on.", last))
+    info = ipmi.mc_info()
+    vid = re.match(r"\d+", field(info, "Manufacturer ID"))
     try:
         fru = ipmi.run("fru", "print", "0")[1]
     except IpmiError:
         fru = ""
-    return {"vendor_id": int(vid[0]), "model": field(fru, "Product Name", "Board Product"),
+    return {"vendor_id": int(vid.group()) if vid else None, "model": field(fru, "Product Name", "Board Product"),
             "firmware": field(info, "Firmware Revision")}
 
 

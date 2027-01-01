@@ -178,7 +178,7 @@ def make_server(hub, login=None, address=("127.0.0.1", 0), tls_files=None):
                 if self.path == "/api/remove":
                     hub.remove(data.get("host"))
                 elif self.path == "/api/refresh":
-                    hub.monitor(data.get("host")).refresh()
+                    hub.refresh(data.get("host"))
                 elif self.path == "/api/auto":
                     hub.monitor(data.get("host")).set_auto()
                 elif self.path == "/api/fixed":

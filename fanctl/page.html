@@ -18,7 +18,7 @@ h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 6px}p{margin:0}.soft{col
 [hidden]{display:none!important}
 button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 12px;min-height:38px}
 button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:#fff}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=range]{flex:1 1 180px;padding:0;border:0;accent-color:#257de0}input[type=number]{width:84px}input[type=password],input.t{width:100%}label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:block;color:var(--ink);font-size:16px;margin-top:2px}form{display:grid;gap:10px}.narrow{max-width:420px;width:100%;margin:6vh auto 0}.quiet{border-color:var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=range]{flex:1 1 180px;padding:0;border:0;accent-color:#257de0}input[type=number]{width:84px}input[type=password],input.t{width:100%}label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:block;color:var(--ink);font-size:16px;margin-top:2px}form{display:grid;gap:10px}.narrow{max-width:420px;width:100%;margin:6vh auto 0}.quiet{border-color:var(--line)}.away{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .hosts{display:grid;gap:12px}.host{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);cursor:pointer}.host[aria-pressed=true]{border:2px solid var(--accent);padding:11px}
 .fans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 16px;margin:10px 0}.fan b{font-size:20px;font-variant-numeric:tabular-nums}.fan span{display:block;font-size:13px;color:var(--soft)}
 .fan .bar{height:6px;border-radius:3px;background:var(--line);margin:3px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
@@ -37,26 +37,28 @@ button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:
 </header>
 <p class="bad" id="lost" role="alert" hidden></p>
 
-<form class="card narrow" id="setupform" hidden>
+<form class="card narrow" id="setupform" method="post" hidden>
  <h2 data-t="setupTitle"></h2><p class="soft" data-t="setupHelp"></p>
- <label class="f"><span data-t="code"></span><input class="t" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
- <label class="f"><span data-t="newPassword"></span><input type="password" id="new1" autocomplete="new-password" minlength="10" required></label>
- <label class="f"><span data-t="again"></span><input type="password" id="new2" autocomplete="new-password" required></label>
+ <label class="f"><span data-t="code"></span><input class="t" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-1p-ignore required></label>
+ <input class="away" id="newuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+ <label class="f"><span data-t="newPassword"></span><input type="password" id="new1" name="new-password" autocomplete="new-password" minlength="10" required></label>
+ <label class="f"><span data-t="again"></span><input type="password" id="new2" name="new-password-again" autocomplete="new-password" required></label>
  <button class="main" data-t="setup"></button><p id="setuperror" role="alert"></p>
 </form>
-<form class="card narrow" id="loginform" hidden>
+<form class="card narrow" id="loginform" method="post" hidden>
  <h2 data-t="loginTitle"></h2>
- <label class="f"><span data-t="loginPassword"></span><input type="password" id="pass" autocomplete="current-password" required></label>
+ <input class="away" id="loginuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+ <label class="f"><span data-t="loginPassword"></span><input type="password" id="pass" name="password" autocomplete="current-password" required></label>
  <button class="main" data-t="login"></button><p id="loginerror" role="alert"></p>
 </form>
 
 <div id="app" style="display:grid;gap:14px" hidden>
 <section class="card"><h2 data-t="servers"></h2><div class="hosts" id="hosts"></div><p class="soft" id="empty" data-t="empty" hidden></p></section>
 <details class="card" id="adding"><summary data-t="add" style="cursor:pointer;font-weight:600"></summary>
- <form id="addform" style="max-width:460px;margin-top:10px">
-  <label class="f"><span data-t="ip"></span><input class="t" id="ip" autocomplete="off" inputmode="decimal" spellcheck="false" required></label>
-  <label class="f"><span data-t="user"></span><input class="t" id="user" value="root" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-  <label class="f"><span data-t="bmcPassword"></span><input type="password" id="bmc" autocomplete="off" required></label>
+ <form id="addform" method="post" style="max-width:460px;margin-top:10px">
+  <label class="f"><span data-t="ip"></span><input class="t" id="ip" name="bmc-address" autocomplete="off" data-1p-ignore inputmode="decimal" spellcheck="false" required></label>
+  <label class="f"><span data-t="user"></span><input class="t" id="user" name="bmc-username" value="root" autocomplete="section-bmc username" autocapitalize="none" spellcheck="false" required></label>
+  <label class="f"><span data-t="bmcPassword"></span><input type="password" id="bmc" name="bmc-password" autocomplete="section-bmc current-password" required></label>
   <label id="rememberbox" style="display:flex;gap:8px;align-items:flex-start;font-size:14px" hidden><input type="checkbox" id="remember" style="min-height:0;margin-top:4px"><span data-t="remember"></span></label>
   <button class="main" id="connect" data-t="connect"></button><p id="adderror" role="status"></p>
  </form>
@@ -122,6 +124,9 @@ const WORDS={"title":["伺服器風扇","Server fans"],
 "connecting":["連線中，可能要十幾秒…","Connecting. This can take a while…"],
 "connected":["已連上。","Connected."],
 "enterPassword":["輸入密碼連線","Enter password"],
+"tryNow":["現在再試一次","Try again now"],
+"from":["密碼來自 {0}","Password from {0}"],
+"file":["檔案","a file"],
 "remove":["從清單移除","Remove from the list"],
 "removeAsk":["要把 {0} 從清單移除嗎？存過的密碼也會刪除。","Remove {0} from the list? A saved password is deleted too."],
 "waiting":["還沒連線","Not connected"],
@@ -244,18 +249,22 @@ const label=s=>s.connected?`${s.vendor} ${s.model||msg("noModel")} (${s.ip})`:s.
 const modeText=s=>!s.can_control?msg("readOnly"):s.mode==="auto"?msg("auto"):s.mode==="fixed"?msg("fixedAt",s.percent):msg("unknownMode");
 function ask(text,yes,go){$("ask").textContent=text;$("yes").textContent=yes;$("confirm").hidden=false;$("yes").onclick=()=>{$("confirm").hidden=true;go()};$("yes").focus()}
 function choose(id){host=id;hist=[];next=0;note="";st=null;$("confirm").hidden=true}
+function fix(s){if(s.busy)return;if(s.source)return api("/api/refresh",{host:s.id}).then(pull,()=>{});
+  $("adding").open=true;$("ip").value=s.ip;$("user").value=s.user;$("remember").checked=s.saved;$("bmc").focus()}
 function overview(){
   const at=document.activeElement&&document.activeElement.dataset.host;$("empty").hidden=all.length>0;
   $("hosts").replaceChildren(...all.map(s=>{
     const b=h("button",null,"host"),top=h("span",null,"row");b.type="button";b.dataset.host=s.id;b.setAttribute("aria-pressed",s.id===host);top.append(h("strong",label(s)));b.append(top);
-    if(!s.connected){top.append(h("span",s.busy?msg("connecting"):msg("waiting"),"soft"));if(s.error)b.append(h("span",s.error,"soft"));if(!s.busy)b.append(h("div",msg("enterPassword")));
-      b.onclick=()=>{if(s.busy)return;$("adding").open=true;$("ip").value=s.ip;$("user").value=s.user;$("remember").checked=s.saved;$("bmc").focus()};return b}
+    if(!s.connected){top.append(h("span",s.busy?msg("connecting"):msg("waiting"),"soft"));if(s.error)b.append(h("span",s.error,"soft"));if(!s.busy)b.append(h("div",msg(s.source?"tryNow":"enterPassword")));
+      b.onclick=()=>fix(s);return b}
+    if(s.source)top.append(h("span",msg("from",s.source==="file"?msg("file"):s.source),"soft"));
     const grid=h("span",null,"fans"),t=s.rows.filter(r=>r.kind==="temp");top.append(h("span",modeText(s),"soft"));
     if(t.length){const m=t.reduce((a,c)=>c.value>a.value?c:a);top.append(h("span",msg("hottest",m.name,m.value),"soft"))}
     for(const r of s.rows.filter(r=>r.kind==="fan")){const d=h("span",null,"fan"),bar=h("span",null,"bar"),f=h("i");f.style.width=(r.percent||0)+"%";bar.append(f);
       d.append(h("span",r.name),h("b",r.percent==null?"–":r.percent+"%"),bar,h("span",r.value.toLocaleString()+" RPM"));grid.append(d)}
     b.append(grid,h("span",s.error?msg("readFailed",s.error):s.percent_ok?msg("pwm",clock(s.percent_ok,true)):s.percent_error?msg("noPwm",s.percent_error):msg("readingPwm"),"soft"));
-    b.onclick=()=>{if(host===s.id||busy)return;choose(s.id);pull()};return b}));
+    if(s.rejected&&!s.busy)b.append(h("div",msg(s.source?"tryNow":"enterPassword")));
+    b.onclick=()=>{if(s.rejected)fix(s);if(host===s.id||busy)return;choose(s.id);pull()};return b}));
   if(at!=null)for(const b of $("hosts").children)if(b.dataset.host===at)b.focus()}
 function render(){
   overview();$("detail").hidden=!st;if(!st)return;
@@ -266,7 +275,7 @@ function render(){
   show("error",st.error?msg("readFailed",st.error):"");
   $("mode").textContent=modeText(st);
   $("reason").textContent=st.reason+(st.can_control&&st.mode==="unknown"?" "+msg("unknownHelp"):"");
-  $("controls").hidden=!st.can_control;$("gate").hidden=st.auto_proven;$("auto").disabled=$("remove").disabled=busy;
+  $("controls").hidden=!st.can_control;$("gate").hidden=st.auto_proven;$("auto").disabled=$("remove").disabled=busy;$("remove").hidden=all.some(s=>s.id===host&&s.source);
   for(const i of["range","num","fixed"])$(i).disabled=busy||!st.auto_proven;
   if(!busy)$("message").textContent=note||st.message;$("when").textContent=st.last_ok?msg("updated",clock(st.last_ok,true),st.every):msg("first");
   $("rows").replaceChildren(...st.rows.map(r=>{const tr=h("tr"),f=v=>v==null?"–":v.toLocaleString();for(const v of[r.name,f(r.value),r.unit,r.percent==null?"–":r.percent+"%",r.status,f(r.fault_min),f(r.warn_min),f(r.warn_max),f(r.fault_max)])tr.append(h("td",v));if(st.hot.includes(r.name))tr.children[1].className="hot";return tr}));
@@ -291,7 +300,7 @@ $("addform").onsubmit=async e=>{e.preventDefault();$("connect").disabled=true;$(
   try{const r=await api("/api/connect",{ip:$("ip").value,user:$("user").value,password:$("bmc").value,remember:$("remember").checked});$("bmc").value="";$("ip").value="";$("adderror").textContent=msg("connected");$("adding").open=false;choose(r.host)}
   catch(x){$("adderror").textContent=say(x)}$("connect").disabled=false;pull()};
 const sender=(form,box,make)=>{$(form).onsubmit=async e=>{e.preventDefault();const b=$(form).querySelector("button");b.disabled=true;$(box).textContent="";
-  try{const[path,body]=make();await api(path,body);for(const i of $(form).querySelectorAll("input"))i.value="";await enter()}catch(x){$(box).textContent=say(x)}b.disabled=false}};
+  try{const[path,body]=make();await api(path,body);for(const i of $(form).querySelectorAll("input"))if(!i.readOnly)i.value="";await enter()}catch(x){$(box).textContent=say(x)}b.disabled=false}};
 sender("setupform","setuperror",()=>{if($("new1").value!==$("new2").value)throw new Error(msg("differ"));return["/api/setup",{code:$("code").value,password:$("new1").value}]});
 sender("loginform","loginerror",()=>["/api/login",{password:$("pass").value}]);
 $("logout").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}choose(null);enter()};

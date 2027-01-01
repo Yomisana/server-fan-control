@@ -117,6 +117,6 @@ class Fake(Bmc):
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--profile", choices=PROFILES, default="r720"); a.add_argument("--port", type=int, default=6230)
-    a.add_argument("--address", default="127.0.0.1"); a.add_argument("--log", default="/tmp/raw.log"); a.add_argument("--fail-set", action="store_true"); a.add_argument("--stuck-auto", action="store_true")
+    a.add_argument("--address", default="127.0.0.1"); a.add_argument("--log", default="/tmp/raw.log"); a.add_argument("--fail-set", action="store_true"); a.add_argument("--stuck-auto", action="store_true"); a.add_argument("--password", default="test-pass")
     a = a.parse_args()
-    Fake(a.profile, a.log, a.fail_set, a.stuck_auto, authdata={"root": "test-pass"}, port=a.port, address=a.address).listen()
+    Fake(a.profile, a.log, a.fail_set, a.stuck_auto, authdata={"root": a.password}, port=a.port, address=a.address).listen()

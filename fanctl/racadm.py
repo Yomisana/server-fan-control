@@ -61,10 +61,13 @@ class Racadm:
             raise RacadmError(T("%s 裡不能執行程式，所以不能用 ssh", "programs can't run from %s, so ssh can't be used", os.path.dirname(self.askpass)))
 
     def _ssh(self, extra, timeout):
+        folder = self.dir
+        if not folder:
+            raise RacadmError(T("已經停止", "stopped"))
         env = dict(os.environ, FANCTL_SSH_PASSWORD=self._password, SSH_ASKPASS=self.askpass, SSH_ASKPASS_REQUIRE="force", LC_ALL="C")
         env.setdefault("DISPLAY", ":0")  # older ssh versions need this before they use askpass
         cmd = ["ssh"] + OPTIONS + (["-o", "UserKnownHostsFile=" + self.known_hosts] if self.known_hosts else [])
-        cmd += ["-S", os.path.join(self.dir, "s"), "-p", str(self.port), "-l", self.user] + extra
+        cmd += ["-S", os.path.join(folder, "s"), "-p", str(self.port), "-l", self.user] + extra
         # The shared connection stays in the background and holds stderr open, so stderr goes to a file and not a pipe
         with tempfile.TemporaryFile() as err:
             r = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err,

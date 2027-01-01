@@ -35,9 +35,9 @@ class Local(Case):
             self.assertEqual(c("POST", "/api/connect", dict(body, **bad))[0], 409, bad)
         status, r = c("POST", "/api/connect", dict(body, password="nope"))
         self.assertEqual(status, 502)
-        self.assertIn("Could not connect", r["error"])
+        self.assertIn("refused this user name and password", r["error"])
         self.assertEqual(c("GET", "/api/state")[1]["hosts"], [])
-        self.assertIn("連不上", c("POST", "/api/connect", dict(body, password="nope"), X_Fan_Lang="zh")[1]["error"])
+        self.assertIn("不接受這組帳號和密碼", c("POST", "/api/connect", dict(body, password="nope"), X_Fan_Lang="zh")[1]["error"])
         status, r = c("POST", "/api/connect", body)
         self.assertEqual(status, 200)
         host = r["host"]

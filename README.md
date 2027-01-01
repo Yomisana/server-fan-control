@@ -69,13 +69,66 @@ It asks for the address and password in the terminal and opens a page that only 
 ## Passwords
 
 - Server passwords are never sent back to the browser, logged, or put on a command line.
-- They are kept in memory only, unless you tick **Remember this password**. A remembered password is encrypted with a key made from your login password. After a restart, the service can use it only once somebody has logged in.
+- They are kept in memory only, unless you tick **Remember this password** or set up a password source, see below. A remembered password is encrypted with a key made from your login password. After a restart, the service can use it only once somebody has logged in.
 - The login password is stored as a salted PBKDF2 hash. After five wrong tries from one address, that address waits a minute.
 - Forgot the login password? Stop the service and delete `fanctl.json` in the data volume. The server list and remembered passwords are lost with it.
 - The connection is encrypted with a self-made certificate. Behind your own HTTPS proxy, use `--http` and pass the `Host` header on unchanged.
+- A password that a server refused is not tried again automatically, so that the account is not locked.
 - The first ssh connection to a server trusts the key that it shows. A changed key is refused later.
 
 Logs are CSV files in the data volume, one per server and day, kept for 30 days. Change that with `--keep-days`.
+
+## Password managers
+
+There are two ways, and you can use both.
+
+### Fill in the page with a browser extension
+
+Nothing is stored on the machine that runs the service, and after a restart somebody fills in the password again. The forms are marked so that a password manager can tell the login of this page, which has the fixed user name `server-fan-control`, from the passwords of your servers. An entry that was saved for the iDRAC's own address may not be suggested here. Search for it in the extension, or add the address of this page to the entry.
+
+### Let the service read the password
+
+The service then connects by itself after a restart, before anybody logs in. Each server is given with `--server IP USER SOURCE`. A source is one of these:
+
+- the full path of a file, for example a Docker secret at `/run/secrets/r720`. Any password manager or vault that can write a file works with this.
+- a 1Password secret reference, `op://vault/item/field`.
+
+Put your settings in `compose.override.yaml`. Docker Compose reads it by itself and git ignores it. With 1Password:
+
+1. Make a new vault, for example `Servers`, and put only the passwords of your servers in it. A service account can't read your Personal, Private or Employee vault, or the default Shared vault.
+2. [Create a service account](https://www.1password.dev/service-accounts/get-started) that can only read that vault. The token is shown once.
+3. In the folder of this project, save the token to a file that only the service can read. Nothing shows while you paste it.
+
+```bash
+mkdir -p -m 700 secrets
+read -rsp 'Token: ' T && printf %s "$T" | sudo install -m 400 -o 10001 /dev/stdin secrets/op_token; unset T
+```
+
+4. Write `compose.override.yaml` with your own address, user name and reference, then run `docker compose up -d --build`.
+
+```yaml
+# compose.override.yaml
+services:
+  fans:
+    build:
+      target: with-1password
+    command: ["--server", "192.0.2.10", "root", "op://Servers/R720/password"]
+    secrets: [op_token]
+secrets:
+  op_token:
+    file: ./secrets/op_token
+```
+
+For a file, leave out `target`, save the password to `secrets/r720` in the same way, list the secret as `r720`, and use `/run/secrets/r720` as the source.
+
+What to know:
+
+- **The token stays on that machine.** Whoever has root there can read it, and with it everything in that vault. You can revoke it on 1Password.com at any time.
+- The password is read at the start, and again when the server refuses the one in use. A new password in the source is picked up within 15 minutes, or at once with **Try again now**.
+- Sources can't be set or changed from the page, so the login of this page is not enough to send a secret somewhere else.
+- 1Password Connect is not supported.
+
+Without Docker, `python3 -m fanctl --server 192.0.2.10 root "op://Private/R720/password"` asks the 1Password app on your computer through the [`op` command](https://www.1password.dev/cli/app-integration/), so no token is needed.
 
 ## Add a vendor
 

@@ -8,7 +8,7 @@ import sys
 import threading
 import webbrowser
 
-from . import __version__
+from . import __version__, sources
 from .hub import Hub
 from .i18n import Problem, T
 from .ipmi import find_ipmitool, parse_sdr
@@ -68,6 +68,14 @@ def gather(a, hub, single):
         ip = ask_ip(str(T("要處理哪一台？輸入 IP（%s）：", "Which server? Enter its IP address (%s): ", "、".join(h["ip"] for h in saved))))
         saved = [h for h in saved if h["ip"] == ip] or [{"ip": ip, "user": ""}]
     todo, done = list(saved), []
+    for ip, user, source in a.server:
+        print(T("%s：從 %s 讀密碼並連線…", "%s: reading the password from %s and connecting…", ip, sources.kind(source)))
+        try:
+            done.append(hub.monitor(hub.connect(ip, user, sources.read(source))))
+        except Problem as e:
+            print(e)
+    if a.server:
+        return done
     while True:
         if not todo:
             if a.ip or (single and done):
@@ -139,13 +147,15 @@ def serve(a):
     Racadm.known_hosts, Racadm.helper_folder = os.path.join(a.data, "known_hosts"), a.data
     store = ServerStore(a.data)
     login = Login(store)
-    hub = Hub(store, a.every, os.path.join(a.data, "logs"), a.keep_days, a.port, a.ssh_port)
+    hub = Hub(store, a.every, os.path.join(a.data, "logs"), a.keep_days, a.port, a.ssh_port, a.server)
+    sources.token_file = a.op_token
     hub.stop_note = (T("這個服務正常停止時，會把它固定過的風扇恢復自動。當機或斷電時沒有機會恢復，轉速會維持固定。",
                        "When this service is stopped normally, it puts the fans it fixed back on automatic. After a crash or power loss it can't, and they stay fixed.")
                      if a.on_stop == "auto" else
                      T("這個服務停止後，轉速會維持固定。", "The fans stay fixed after this service stops."))
     server, _ = make_server(hub, login, ("", a.listen), None if a.http else certificate(a.data))
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    hub.start_sources()
     print("server-fan-control %s, port %d (%s)" % (__version__, a.listen, "http" if a.http else "https"))
     if login.code:
         print(T("第一次使用：打開網頁，輸入這個設定碼：%s", "First start: open the page and enter this setup code: %s", login.code))
@@ -166,6 +176,9 @@ def main(argv=None):
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--ip", type=ip_address, help=str(T("只連這一台的管理介面", "connect only this management IP address")))
     p.add_argument("--user", help=str(T("帳號", "user name")))
+    p.add_argument("--server", action="append", nargs=3, default=[], metavar=("IP", "USER", "SOURCE"), help=str(T(
+        "一台主機，密碼從 SOURCE 讀：檔案的完整路徑，或 1Password 的 op://保險庫/項目/欄位。可以重複",
+        "a server whose password is read from SOURCE: the full path of a file, or op://vault/item/field for 1Password. Can be repeated")))
     p.add_argument("--port", type=int, default=623, help=str(T("IPMI 連接埠，預設 623", "IPMI port, 623 by default")))
     p.add_argument("--ssh-port", type=int, default=22, help=str(T("讀 Dell 風扇百分比用的 ssh 連接埠，預設 22", "ssh port for reading Dell fan percentages, 22 by default")))
     p.add_argument("--every", type=int, default=10, help=str(T("幾秒讀一次，預設 10，最少 5", "seconds between readings, 10 by default and 5 at least")))
@@ -181,7 +194,17 @@ def main(argv=None):
     s.add_argument("--http", action="store_true", help=str(T("不加密，只在前面有 HTTPS 代理時使用", "no encryption, only for use behind an HTTPS proxy")))
     s.add_argument("--on-stop", choices=("auto", "keep"), default="auto", help=str(T("服務停止時恢復自動，或維持固定", "when the service stops: go back to automatic, or keep the fixed speed")))
     s.add_argument("--keep-days", type=int, default=30, help=str(T("紀錄保留幾天，預設 30", "days to keep the logs, 30 by default")))
+    s.add_argument("--op-token", default=sources.token_file, metavar="FILE", help=str(T("1Password 服務帳號權杖的檔案，預設 %s", "file with the token of a 1Password service account, %s by default", sources.token_file)))
     a = p.parse_args(argv)
+    for s in a.server:
+        try:
+            s[0] = ip_address(s[0])
+        except argparse.ArgumentTypeError as e:
+            p.error(str(e))
+        if not sources.valid(s[2]):
+            p.error(str(T("%s 不是檔案的完整路徑，也不是 op://保險庫/項目/欄位", "%s is not the full path of a file or op://vault/item/field", s[2])))
+    if len({s[0] for s in a.server}) != len(a.server):
+        p.error(str(T("--server 有重複的 IP", "--server has the same IP address twice")))
     if a.forget:
         LocalStore().delete(a.forget)
         return 0

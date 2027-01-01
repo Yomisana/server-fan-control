@@ -171,7 +171,7 @@ class Hosted(Case):
         for remember in (False, None, "yes", 1):
             host = c("POST", "/api/connect", {"ip": "127.0.0.1", "user": "root", "password": "test-pass", "remember": remember})[1]["host"]
             with open(self.store.path) as f:
-                self.assertNotIn("secret", f.read())
+                self.assertEqual(json.load(f)["hosts"], [{"ip": "127.0.0.1", "user": ""}])
             self.assertEqual(c("POST", "/api/remove", {"host": host})[0], 200)
 
     def test_new_login_password_drops_saved_ones(self):

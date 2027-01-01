@@ -2,6 +2,7 @@
 """The list of servers."""
 import ipaddress
 import threading
+import time
 
 from . import sources
 from .i18n import Problem, Refused, T, message_of
@@ -9,7 +10,15 @@ from .ipmi import Ipmi, Rejected, identify
 from .monitor import Monitor
 from .vendors import pick
 
-FIRST, LONGEST = 30, 900  # seconds between tries to read a password source and connect. The wait doubles each time
+FIRST, LONGEST = 30, 900  # seconds between tries to read a source and connect. The wait doubles each time
+SILENT = 300  # seconds without an answer after which a source is read again, in case the user name was changed
+
+
+def check_user(user):
+    user = user.strip() if isinstance(user, str) else ""
+    if not user or len(user) > 64 or not user.isprintable():
+        raise Refused(T("請輸入帳號。", "Enter the user name."))
+    return user
 
 
 def check_password(password):
@@ -19,7 +28,7 @@ def check_password(password):
 
 class Hub:
     def __init__(self, store, every=10, folder=None, keep_days=None, port=623, ssh_port=22, servers=()):
-        """servers is a list of (ip, user, source) whose password is read from that source. See sources.py."""
+        """servers is a list of (ip, user, source) whose password is read from that source. The user can be a source too. See sources.py."""
         self.store, self.port, self.ssh_port = store, port, ssh_port
         self.options = {"every": max(5, every), "folder": folder, "keep_days": keep_days}
         self.lock = threading.Lock()
@@ -33,7 +42,8 @@ class Hub:
                 self._entry(h["ip"], h["user"], saved=h["saved"])
 
     def _entry(self, ip, user, source=None, saved=False):
-        e = {"id": self.next_id, "ip": ip, "user": user, "saved": saved, "source": source, "monitor": None, "error": "",
+        from_source = bool(source) and sources.is_source(user)
+        e = {"id": self.next_id, "ip": ip, "user": "" if from_source else user, "user_source": user if from_source else None, "saved": saved, "source": source, "monitor": None, "error": "",
              "busy": False, "wake": threading.Event()}
         self.entries[self.next_id] = e
         self.next_id += 1
@@ -55,14 +65,12 @@ class Hub:
             ip = str(ipaddress.ip_address(str(ip).strip()))
         except ValueError:
             raise Refused(T("這不是 IP 位址。", "That is not an IP address."))
-        user = user.strip() if isinstance(user, str) else ""
-        if not user or len(user) > 64 or not user.isprintable():
-            raise Refused(T("請輸入帳號。", "Enter the user name."))
+        user = check_user(user)
         check_password(password)
         with self.lock:
             e = next((x for x in self.entries.values() if x["ip"] == ip), None)
             if e and e["source"]:
-                raise Refused(T("這台的密碼由服務的設定提供，不用輸入。", "The password of this server comes from the settings of the service."))
+                raise Refused(T("這台的登入資料由服務的設定提供，不用輸入。", "The sign-in of this server comes from the settings of the service."))
             if e and (e["busy"] or (e["monitor"] and not e["monitor"].rejected)):
                 raise Refused(T("這台已經在清單裡了。", "That server is already in the list."))
             new = e is None
@@ -100,33 +108,35 @@ class Hub:
         return m
 
     def start_sources(self):
-        """Keep the servers with a password source connected, in the background and without a login."""
+        """Keep the servers with a source connected, in the background and without a login."""
         for e in self.entries.values():
             if e["source"]:
                 threading.Thread(target=self._keep, args=(e,), daemon=True).start()
 
     def _keep(self, e):
-        """Each password that a server refused is tried once. After that the source has to give a different one."""
-        used, wait = None, FIRST
+        """Each user name and password that a server refused is tried once. After that the source has to give something different."""
+        used, wait, signed = None, FIRST, 0
         while not self.closed.is_set():
-            if e["monitor"] and not e["monitor"].rejected:
+            m = e["monitor"]
+            if m and not m.rejected and (not m.error or time.time() - (m.last_ok or signed) < SILENT):
                 wait = FIRST
                 self.closed.wait(2)
                 continue
             e["busy"] = True
             try:
-                password = sources.read(e["source"])
-                check_password(password)
-                if password != used:
-                    self._sign_in(e, e["user"], password)
-                    used = password
+                pair = sources.sign_in(e["user_source"] or e["user"], e["source"])
+                check_user(pair[0])
+                check_password(pair[1])
+                if pair != used:
+                    self._sign_in(e, *pair)
+                    used, signed = pair, time.time()
                     continue
-                e["error"] = T("伺服器不接受 %s 裡的密碼。來源換成新密碼後會自動再連，最慢 15 分鐘。",
-                               "The server refused the password from %s. It connects again once the source has a new one, within 15 minutes.", sources.kind(e["source"]))
+                e["error"] = T("伺服器不接受 %s 裡的帳號和密碼。來源更新後會自動再連，最慢 15 分鐘。",
+                               "The server refused the user name and password from %s. It connects again once the source has new ones, within 15 minutes.", sources.kind(e["source"]))
             except Rejected as error:
-                used, e["error"] = password, error.message
+                used, e["error"] = pair, error.message
             except Exception as error:  # no password or no answer, so nothing was refused
-                e["error"] = (T("%s 裡的密碼是空的或格式不對。", "The password from %s is empty or not valid.", sources.kind(e["source"]))
+                e["error"] = (T("%s 裡的帳號或密碼是空的，或格式不對。", "The user name or password from %s is empty or not valid.", sources.kind(e["source"]))
                               if isinstance(error, Refused) else message_of(error))
             finally:
                 e["busy"] = False
@@ -180,7 +190,8 @@ class Hub:
             if m and m.rejected and e["error"]:
                 d["error"] = e["error"]
             out.append(dict(d, id=e["id"], connected=bool(m), busy=e["busy"], saved=e["saved"],
-                            source=e["source"] and sources.kind(e["source"])))
+                            source=e["source"] and sources.kind(e["source"]),
+                            user_source=e["user_source"] and sources.kind(e["user_source"])))
         return out
 
     def restore_all(self):

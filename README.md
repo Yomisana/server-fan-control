@@ -11,6 +11,7 @@ See and control server fans from any browser on your LAN, phone included. Enter 
 - Every server on one page, with each fan's percentage and RPM, temperatures, limits and power draw.
 - Charts over time, and the machine's real fan curve drawn from its readings.
 - Fixed fan speed and back to automatic, on supported Dell PowerEdge servers.
+- Reads the user name and password of your servers from a password manager, if you want.
 - English and Traditional Chinese.
 
 > **Warning: a fixed fan speed does not follow the temperature. If it is too low, the server can overheat, shut down or be damaged. You use this at your own risk.**
@@ -69,9 +70,9 @@ It asks for the address and password in the terminal and opens a page that only 
 ## Passwords
 
 - Server passwords are never sent back to the browser, logged, or put on a command line.
-- They are kept in memory only, unless you tick **Remember this password** or set up a password source, see below. A remembered password is encrypted with a key made from your login password. After a restart, the service can use it only once somebody has logged in.
+- They are kept in memory only, unless you choose to store them in this service or set up a source, see below. A stored password is encrypted with a key made from your login password. After a restart, the service can use it only once somebody has logged in.
 - The login password is stored as a salted PBKDF2 hash. After five wrong tries from one address, that address waits a minute.
-- Forgot the login password? Stop the service and delete `fanctl.json` in the data volume. The server list and remembered passwords are lost with it.
+- Forgot the login password? Stop the service and delete `fanctl.json` in the data volume. The server list and stored passwords are lost with it.
 - The connection is encrypted with a self-made certificate. Behind your own HTTPS proxy, use `--http` and pass the `Host` header on unchanged.
 - A password that a server refused is not tried again automatically, so that the account is not locked.
 - The first ssh connection to a server trusts the key that it shows. A changed key is refused later.
@@ -80,22 +81,33 @@ Logs are CSV files in the data volume, one per server and day, kept for 30 days.
 
 ## Password managers
 
-There are two ways, and you can use both.
+This tool supports reading the user name and password of your servers from a password manager. When you add a server, the page asks where its login is kept:
 
-### Fill in the page with a browser extension
+| Choice | What this service stores | After a restart |
+|---|---|---|
+| **Fill in from a password manager** (recommended) | The IP address only | Somebody fills it in again |
+| **Let the service read it from a password manager** | Your settings, and an access token or files on the server | It connects by itself |
+| **Store it in this service, encrypted** | The IP address, the user name, and the password encrypted with your login password | It connects once somebody logs in |
+| **Don't remember it** | The IP address only | Somebody types it again |
 
-Nothing is stored on the machine that runs the service, and after a restart somebody fills in the password again. The forms are marked so that a password manager can tell the login of this page, which has the fixed user name `server-fan-control`, from the passwords of your servers. An entry that was saved for the iDRAC's own address may not be suggested here. Search for it in the extension, or add the address of this page to the entry.
+### Fill in from a password manager
 
-### Let the service read the password
+The page has ordinary login forms, so 1Password, Apple Passwords and the password managers built into browsers can fill in both fields. A web page can't see which one you have. Your browser's settings decide which one appears.
 
-The service then connects by itself after a restart, before anybody logs in. Each server is given with `--server IP USER SOURCE`. A source is one of these:
+- **Certificate warnings.** If your browser showed a certificate warning for this page, Chrome's own password manager does not save or fill here. This is [built into Chrome](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/password_manager/chrome_password_manager_client.cc), and Chromium browsers often behave the same. It works once your devices trust the certificate, for example with a name in your own domain and a reverse proxy in front, see `--http` above. Apple Passwords in Safari and the 1Password extension were not tested with such a page.
+- **Which login is which.** Every login here belongs to one web address. The login of this page always has the user name `server-fan-control`. If several servers have the same user name, enter it as `name@IP`, such as `root@192.0.2.10`. Otherwise a password manager that keeps one entry per user name replaces one with the other. When such an entry is filled in, the IP address is filled in too.
+- **An entry saved for the iDRAC itself** may not be suggested, because it has another address. Search for it, or add the address of this page to the entry.
 
-- the full path of a file, for example a Docker secret at `/run/secrets/r720`. Any password manager or vault that can write a file works with this.
-- a 1Password secret reference, `op://vault/item/field`.
+### Let the service read it from a password manager
+
+Each server is given with `--server IP USER SOURCE`. The password is read from `SOURCE`. `USER` is a source of the same kind, or simply the user name. A source is one of these:
+
+- **1Password**, supported directly: a secret reference, `op://vault/item/field`.
+- **Any other password manager or vault** that can write a file: the full path of that file, for example a Docker secret at `/run/secrets/r720_password`.
 
 Put your settings in `compose.override.yaml`. Docker Compose reads it by itself and git ignores it. With 1Password:
 
-1. Make a new vault, for example `Servers`, and put only the passwords of your servers in it. A service account can't read your Personal, Private or Employee vault, or the default Shared vault.
+1. Make a new vault, for example `Servers`, and put only the logins of your servers in it. A service account can't read your Personal, Private or Employee vault, or the default Shared vault.
 2. [Create a service account](https://www.1password.dev/service-accounts/get-started) that can only read that vault. The token is shown once.
 3. In the folder of this project, save the token to a file that only the service can read. Nothing shows while you paste it.
 
@@ -104,7 +116,7 @@ mkdir -p -m 700 secrets
 read -rsp 'Token: ' T && printf %s "$T" | sudo sh -c 'cat > secrets/op_token && chown 10001 secrets/op_token && chmod 400 secrets/op_token'; unset T
 ```
 
-4. Write `compose.override.yaml` with your own address, user name and reference, then run `docker compose up -d --build`.
+4. Write `compose.override.yaml` with your own address and references, then run `docker compose up -d --build`.
 
 ```yaml
 # compose.override.yaml
@@ -112,23 +124,37 @@ services:
   fans:
     build:
       target: with-1password
-    command: ["--server", "192.0.2.10", "root", "op://Servers/R720/password"]
+    command: ["--server", "192.0.2.10", "op://Servers/R720/username", "op://Servers/R720/password"]
     secrets: [op_token]
 secrets:
   op_token:
     file: ./secrets/op_token
 ```
 
-For a file, leave out `target`, save the password to `secrets/r720` in the same way, list the secret as `r720`, and use `/run/secrets/r720` as the source.
+With files, save each one to `secrets/` with the same command and another file name, and use this instead:
+
+```yaml
+# compose.override.yaml
+services:
+  fans:
+    command: ["--server", "192.0.2.10", "/run/secrets/r720_user", "/run/secrets/r720_password"]
+    secrets: [r720_user, r720_password]
+secrets:
+  r720_user:
+    file: ./secrets/r720_user
+  r720_password:
+    file: ./secrets/r720_password
+```
 
 What to know:
 
-- **The token stays on that machine.** Whoever has root there can read it, and with it everything in that vault. You can revoke it on 1Password.com at any time.
-- The password is read at the start, and again when the server refuses the one in use. A new password in the source is picked up within 15 minutes, or at once with **Try again now**.
+- **The token or files stay on that machine.** Whoever has root there can read them, and with the token everything in that vault. You can revoke a token on 1Password.com at any time.
+- The source is read at the start and again when the server refuses the sign-in. A changed one is picked up within 15 minutes, or at once with **Try again now**. After a change of the user name it can take about 20 minutes.
 - Sources can't be set or changed from the page, so the login of this page is not enough to send a secret somewhere else.
+- ipmitool and ssh need the user name on their command line, so other programs on that machine can see it. The password is never there.
 - 1Password Connect is not supported.
 
-Without Docker, `python3 -m fanctl --server 192.0.2.10 root "op://Private/R720/password"` asks the 1Password app on your computer through the [`op` command](https://www.1password.dev/cli/app-integration/), so no token is needed.
+Without Docker, `python3 -m fanctl --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` asks the 1Password app on your computer through the [`op` command](https://www.1password.dev/cli/app-integration/), so no token is needed.
 
 ## Add a vendor
 

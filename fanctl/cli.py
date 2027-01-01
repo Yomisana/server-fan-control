@@ -69,9 +69,9 @@ def gather(a, hub, single):
         saved = [h for h in saved if h["ip"] == ip] or [{"ip": ip, "user": ""}]
     todo, done = list(saved), []
     for ip, user, source in a.server:
-        print(T("%s：從 %s 讀密碼並連線…", "%s: reading the password from %s and connecting…", ip, sources.kind(source)))
+        print(T("%s：從 %s 讀取並連線…", "%s: reading from %s and connecting…", ip, sources.kind(source)))
         try:
-            done.append(hub.monitor(hub.connect(ip, user, sources.read(source))))
+            done.append(hub.monitor(hub.connect(ip, *sources.sign_in(user, source))))
         except Problem as e:
             print(e)
     if a.server:
@@ -177,8 +177,8 @@ def main(argv=None):
     p.add_argument("--ip", type=ip_address, help=str(T("只連這一台的管理介面", "connect only this management IP address")))
     p.add_argument("--user", help=str(T("帳號", "user name")))
     p.add_argument("--server", action="append", nargs=3, default=[], metavar=("IP", "USER", "SOURCE"), help=str(T(
-        "一台主機，密碼從 SOURCE 讀：檔案的完整路徑，或 1Password 的 op://保險庫/項目/欄位。可以重複",
-        "a server whose password is read from SOURCE: the full path of a file, or op://vault/item/field for 1Password. Can be repeated")))
+        "一台主機，密碼從 SOURCE 讀：檔案的完整路徑，或 1Password 的 op://保險庫/項目/欄位。USER 可以直接寫帳號，也可以用同樣的來源。可以重複",
+        "a server whose password is read from SOURCE: the full path of a file, or op://vault/item/field for 1Password. USER is a user name or a source of the same kind. Can be repeated")))
     p.add_argument("--port", type=int, default=623, help=str(T("IPMI 連接埠，預設 623", "IPMI port, 623 by default")))
     p.add_argument("--ssh-port", type=int, default=22, help=str(T("讀 Dell 風扇百分比用的 ssh 連接埠，預設 22", "ssh port for reading Dell fan percentages, 22 by default")))
     p.add_argument("--every", type=int, default=10, help=str(T("幾秒讀一次，預設 10，最少 5", "seconds between readings, 10 by default and 5 at least")))
@@ -201,8 +201,9 @@ def main(argv=None):
             s[0] = ip_address(s[0])
         except argparse.ArgumentTypeError as e:
             p.error(str(e))
-        if not sources.valid(s[2]):
-            p.error(str(T("%s 不是檔案的完整路徑，也不是 op://保險庫/項目/欄位", "%s is not the full path of a file or op://vault/item/field", s[2])))
+        for source in s[1:] if sources.is_source(s[1]) else s[2:]:
+            if not sources.valid(source):
+                p.error(str(T("%s 不是檔案的完整路徑，也不是 op://保險庫/項目/欄位", "%s is not the full path of a file or op://vault/item/field", source)))
     if len({s[0] for s in a.server}) != len(a.server):
         p.error(str(T("--server 有重複的 IP", "--server has the same IP address twice")))
     if a.forget:

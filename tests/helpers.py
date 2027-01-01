@@ -48,17 +48,19 @@ class Case(unittest.TestCase):
 
     def bmc(self, profile="r720", *flags):
         """Start a simulated BMC. Returns (port, log file)."""
-        port, log = free_port(socket.SOCK_DGRAM), os.path.join(self.tmp, "raw-%s-%s.log" % (profile, time.time()))
-        p = self.run_simulator("fakebmc.py", "--profile", profile, "--port", port, "--log", log, *flags)
-        for _ in range(40):
-            time.sleep(.25)
-            if p.poll() is not None:
-                self.fail("the simulated BMC did not start")
-            try:
-                identify(Ipmi("127.0.0.1", "root", "test-pass", port))
-                return port, log
-            except IpmiError:
-                pass
+        for _ in range(3):  # another test run can take the free port first
+            port, log = free_port(socket.SOCK_DGRAM), os.path.join(self.tmp, "raw-%s-%s.log" % (profile, time.time()))
+            p = self.run_simulator("fakebmc.py", "--profile", profile, "--port", port, "--log", log, *flags)
+            for _ in range(40):
+                time.sleep(.25)
+                if p.poll() is not None:
+                    break
+                try:
+                    identify(Ipmi("127.0.0.1", "root", "test-pass", port))
+                except IpmiError:
+                    continue
+                if os.path.exists(log):  # this simulator answered, and not the one of another test run
+                    return port, log
         self.fail("the simulated BMC does not answer")
 
     def module(self, profile="r720", *flags):

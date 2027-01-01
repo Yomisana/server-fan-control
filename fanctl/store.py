@@ -4,7 +4,7 @@
 LocalStore, for the version that runs on your own computer, keeps IP addresses and user names, never a password.
 
 ServerStore, for the self-hosted version, also keeps a one-way hash of the login password and, only for servers where
-the user ticked the box, the BMC password. Those are encrypted with a key made from the login password. That key is
+the user chose it, the user name and the BMC password. The passwords are encrypted with a key made from the login password. That key is
 held in memory only, so after a restart the saved passwords can be read only once somebody has logged in.
 """
 import base64
@@ -47,7 +47,7 @@ class LocalStore:
             self.data = {}
         if "hosts" not in self.data:  # the first version kept one server
             self.data = {"hosts": [self.data] if self.data.get("ip") else []}
-        self.data["hosts"] = [h for h in self.data["hosts"] if isinstance(h, dict) and h.get("ip") and h.get("user")]
+        self.data["hosts"] = [h for h in self.data["hosts"] if isinstance(h, dict) and h.get("ip") and isinstance(h.get("user"), str)]
 
     def save(self):
         write_private(self.path, json.dumps(self.data, indent=1))
@@ -80,6 +80,9 @@ class ServerStore(LocalStore):
         os.makedirs(folder, exist_ok=True)
         self.folder, self.key = folder, None
         super().__init__(os.path.join(folder, "fanctl.json"))
+
+    def put(self, ip, user, password=None):
+        super().put(ip, user if password is not None else "", password)  # without a password to keep, only the address is kept
 
     def has_login(self):
         return "login" in self.data

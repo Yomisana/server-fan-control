@@ -11,6 +11,7 @@
 - 一頁看完所有伺服器，包括每顆風扇的百分比和轉速、溫度、警告門檻和耗電。
 - 有歷史曲線，也會用實際讀數畫出這台機器真正的風扇曲線。
 - 支援的 Dell PowerEdge 可以固定轉速和恢復自動。
+- 可以從密碼管理員讀取伺服器的帳號和密碼。
 - 介面有繁體中文和英文。
 
 > **警告：固定轉速不會跟著溫度變化。設太低時，伺服器可能過熱、關機或損壞。使用風險請自行承擔。**
@@ -69,33 +70,44 @@ python3 -m fanctl
 ## 密碼
 
 - 伺服器的密碼不會傳回瀏覽器、不會寫進紀錄，也不會出現在指令列。
-- 密碼只留在記憶體，除非你勾選「記住這個密碼」，或設定了下面的密碼來源。記住的密碼會用登入密碼產生的金鑰加密。服務重新啟動後，要有人登入才能使用。
+- 密碼只留在記憶體，除非你選擇存在這個服務裡，或設定了下面的來源。存下來的密碼會用登入密碼產生的金鑰加密。服務重新啟動後，要有人登入才能使用。
 - 登入密碼以加鹽的 PBKDF2 雜湊保存。同一個位址連續輸錯五次，要等一分鐘。
-- 忘記登入密碼時，請停止服務，刪除資料磁碟區裡的 `fanctl.json`。伺服器清單和記住的密碼會一起消失。
+- 忘記登入密碼時，請停止服務，刪除資料磁碟區裡的 `fanctl.json`。伺服器清單和存下來的密碼會一起消失。
 - 連線會用服務自己產生的憑證加密。前面有自己的 HTTPS 代理時，請用 `--http`，並讓代理原樣傳遞 `Host` 標頭。
 - 伺服器拒絕過的密碼不會自動重試，避免帳號被鎖。
 - 第一次用 ssh 連到伺服器時，會信任它給的金鑰。之後金鑰如果變了，就會拒絕連線。
 
 紀錄是資料磁碟區裡的 CSV 檔，每台伺服器每天一個，保留 30 天。可以用 `--keep-days` 修改。
 
-## 搭配密碼管理工具
+## 搭配密碼管理員
 
-有兩種方式，可以同時用。
+這個工具支援從密碼管理員讀取伺服器的帳號和密碼。加主機時，網頁會問登入資料放在哪裡：
 
-### 用瀏覽器擴充功能填網頁
+| 選擇 | 這個服務存什麼 | 重新啟動後 |
+|---|---|---|
+| **用密碼管理員填入**（推薦） | 只有 IP | 要有人再填一次 |
+| **讓服務自己從密碼管理員讀** | 你的設定，還有伺服器上的存取權杖或檔案 | 自己連線 |
+| **加密後存在這個服務裡** | IP、帳號，和用你的登入密碼加密的密碼 | 有人登入後就會連線 |
+| **不記住** | 只有 IP | 要有人再輸入一次 |
 
-執行服務的機器上不會存任何密碼，重新啟動後要有人再填一次。網頁登入用固定的帳號 `server-fan-control`，表單也標示清楚，讓密碼管理工具分得出網頁登入和伺服器的密碼。如果項目當初是存給 iDRAC 自己的網址，在這裡可能不會自動建議。請在擴充功能裡搜尋，或把這個網頁的位址加進那個項目。
+### 用密碼管理員填入
 
-### 讓服務自己讀密碼
+網頁用的是一般的登入表單，所以 1Password、Apple 密碼和瀏覽器內建的密碼管理員都可以填入帳號和密碼。網頁看不到你用哪一個，會出現哪一個由瀏覽器的設定決定。
 
-服務重新啟動後會自己連線，不用等人登入。每台伺服器用 `--server IP 帳號 來源` 指定。來源有兩種：
+- **憑證警告：** 如果瀏覽器打開這個網頁時出現過憑證警告，Chrome 內建的密碼管理員不會在這裡儲存或填入。這是 [Chrome 本身的規則](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/password_manager/chrome_password_manager_client.cc)，其他 Chromium 瀏覽器也常常一樣。要讓它能用，你的裝置必須信任這個網頁的憑證，例如用自己網域的名稱，前面加一層反向代理，見上面的 `--http`。Safari 的 Apple 密碼和 1Password 擴充功能還沒在這種網頁上測過。
+- **分辨每一組登入資料：** 這裡的登入資料都屬於同一個網址。這個網頁自己的登入固定用帳號 `server-fan-control`。有幾台伺服器的帳號相同時，請打成 `帳號@IP`，例如 `root@192.0.2.10`。否則每個帳號只留一筆的密碼管理員，會用新的蓋掉舊的。填入這種帳號時，IP 也會一起填好。
+- **存給 iDRAC 自己的項目：** 網址不同，所以可能不會自動建議。請搜尋它，或把這個網頁的位址加進那個項目。
 
-- 檔案的完整路徑，例如 Docker secret 的 `/run/secrets/r720`。能把密碼寫成檔案的密碼管理工具或憑證庫都可以用。
-- 1Password 的 secret reference：`op://保險庫/項目/欄位`。
+### 讓服務自己從密碼管理員讀
+
+每台伺服器用 `--server IP 帳號 來源` 指定。密碼從「來源」讀取，帳號可以用同樣的來源，也可以直接寫。來源有兩種：
+
+- **1Password**，直接支援：secret reference，寫成 `op://保險庫/項目/欄位`。
+- **其他能寫出檔案的密碼管理員或憑證庫：** 檔案的完整路徑，例如 Docker secret 的 `/run/secrets/r720_password`。
 
 設定請寫在 `compose.override.yaml`。Docker Compose 會自己讀它，git 也會忽略它。用 1Password 的步驟：
 
-1. 另開一個保險庫，例如 `Servers`，只放伺服器的密碼。服務帳號讀不到 Personal、Private、Employee 保險庫，也讀不到預設的 Shared 保險庫。
+1. 另開一個保險庫，例如 `Servers`，只放伺服器的登入資料。服務帳號讀不到 Personal、Private、Employee 保險庫，也讀不到預設的 Shared 保險庫。
 2. [建立服務帳號](https://www.1password.dev/service-accounts/get-started)，只給它讀取這個保險庫的權限。權杖只會顯示一次。
 3. 在這個專案的資料夾裡，把權杖存成只有服務讀得到的檔案。貼上時畫面不會顯示。
 
@@ -104,7 +116,7 @@ mkdir -p -m 700 secrets
 read -rsp 'Token: ' T && printf %s "$T" | sudo sh -c 'cat > secrets/op_token && chown 10001 secrets/op_token && chmod 400 secrets/op_token'; unset T
 ```
 
-4. 寫好 `compose.override.yaml`，換成你的位址、帳號和 reference，再執行 `docker compose up -d --build`。
+4. 寫好 `compose.override.yaml`，換成你的位址和 reference，再執行 `docker compose up -d --build`。
 
 ```yaml
 # compose.override.yaml
@@ -112,23 +124,37 @@ services:
   fans:
     build:
       target: with-1password
-    command: ["--server", "192.0.2.10", "root", "op://Servers/R720/password"]
+    command: ["--server", "192.0.2.10", "op://Servers/R720/username", "op://Servers/R720/password"]
     secrets: [op_token]
 secrets:
   op_token:
     file: ./secrets/op_token
 ```
 
-改用檔案時，拿掉 `target`，用同樣的方式把密碼存到 `secrets/r720`，secret 的名稱寫 `r720`，來源寫 `/run/secrets/r720`。
+用檔案時，用同樣的指令換個檔名，把每個檔案存到 `secrets/`，設定改成這樣：
+
+```yaml
+# compose.override.yaml
+services:
+  fans:
+    command: ["--server", "192.0.2.10", "/run/secrets/r720_user", "/run/secrets/r720_password"]
+    secrets: [r720_user, r720_password]
+secrets:
+  r720_user:
+    file: ./secrets/r720_user
+  r720_password:
+    file: ./secrets/r720_password
+```
 
 要知道的事：
 
-- **權杖會留在那台機器上。** 有 root 權限的人讀得到它，也就讀得到那個保險庫的全部內容。你隨時可以在 1Password.com 撤銷。
-- 服務在啟動時讀密碼，伺服器拒絕目前的密碼時會再讀一次。來源換成新密碼後，最慢 15 分鐘會用上，按「現在再試一次」就會立刻重讀。
+- **權杖或檔案會留在那台機器上。** 有 root 權限的人讀得到，有權杖就讀得到那個保險庫的全部內容。你隨時可以在 1Password.com 撤銷權杖。
+- 服務在啟動時讀取，伺服器拒絕登入時會再讀一次。來源更新後，最慢 15 分鐘會用上，按「現在再試一次」就會立刻重讀。只改帳號時，大約要 20 分鐘。
 - 來源不能從網頁設定或修改，所以只有網頁登入密碼的人，沒辦法把密碼送到別的地方。
+- ipmitool 和 ssh 需要把帳號放在指令列，所以那台機器上的其他程式看得到帳號。密碼不會出現在那裡。
 - 不支援 1Password Connect。
 
-不用 Docker 時，`python3 -m fanctl --server 192.0.2.10 root "op://Private/R720/password"` 會透過 [`op` 指令](https://www.1password.dev/cli/app-integration/)問你電腦上的 1Password App，不需要權杖。
+不用 Docker 時，`python3 -m fanctl --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` 會透過 [`op` 指令](https://www.1password.dev/cli/app-integration/)問你電腦上的 1Password App，不需要權杖。
 
 ## 加入新的廠牌
 

@@ -17,7 +17,8 @@ from fanctl.store import LocalStore, ServerStore
 FAKE_OP = """#!/bin/sh
 echo "$@" >> %(log)s
 [ "$OP_SERVICE_ACCOUNT_TOKEN" = "ops_test-token" ] || { echo "[ERROR] 2027/01/01 00:00:00 no account" >&2; exit 1; }
-[ "$4" = "op://Servers/R720/password" ] || [ "$3" = "op://Servers/R720/password" ] || { echo "[ERROR] 2027/01/01 00:00:00 isn't an item" >&2; exit 1; }
+[ "$3" = "op://Servers/R720/username" ] && { printf root; exit 0; }
+[ "$3" = "op://Servers/R720/password" ] || { echo "[ERROR] 2027/01/01 00:00:00 isn't an item" >&2; exit 1; }
 printf %%s "$(cat %(password)s)"
 """
 
@@ -35,13 +36,15 @@ class Sources(Case):
     def setUp(self):
         super().setUp()
         self.secret = self.write("r720", "test-pass\n")
-        self.sign_ins = []
+        self.sign_ins, self.users = [], []
         real = Ipmi.run
 
         def run(ipmi, *args, **kw):
             self.sign_ins.append(ipmi._password)
+            self.users.append(ipmi.user)
             return real(ipmi, *args, **kw)
-        for p in (mock.patch.object(Ipmi, "run", run), mock.patch.object(hub_module, "FIRST", .3), mock.patch.object(hub_module, "LONGEST", .6)):
+        for p in (mock.patch.object(Ipmi, "run", run), mock.patch.object(hub_module, "FIRST", .3), mock.patch.object(hub_module, "LONGEST", .6),
+                  mock.patch.object(hub_module, "SILENT", 2)):
             p.start()
             self.addCleanup(p.stop)
 
@@ -62,8 +65,8 @@ class Sources(Case):
             p.start()
             self.addCleanup(p.stop)
 
-    def hub(self, source, port, every=5):
-        hub = Hub(LocalStore(os.path.join(self.tmp, "hosts.json")), every, self.tmp, port=port, ssh_port=1, servers=[("127.0.0.1", "root", source)])
+    def hub(self, source, port, every=5, user="root"):
+        hub = Hub(LocalStore(os.path.join(self.tmp, "hosts.json")), every, self.tmp, port=port, ssh_port=1, servers=[("127.0.0.1", user, source)])
         self.addCleanup(hub.close)
         hub.start_sources()
         return hub
@@ -83,7 +86,7 @@ class Sources(Case):
     def test_1password(self):
         self.fake_op()
         self.assertEqual(sources.read("op://Servers/R720/password"), "test-pass")
-        with self.assertRaisesRegex(Problem, "^1Password gave no password: isn't an item$"):
+        with self.assertRaisesRegex(Problem, "^Reading from 1Password failed: isn't an item$"):
             sources.read("op://Servers/other/password")
         with open(self.op_log) as f:
             log = f.read()
@@ -105,7 +108,7 @@ class Sources(Case):
         self.fake_op()
         port, log = self.bmc()
         store = ServerStore(os.path.join(self.tmp, "data"))
-        hub = Hub(store, folder=self.tmp, port=port, ssh_port=1, servers=[("127.0.0.1", "root", "op://Servers/R720/password")])
+        hub = Hub(store, folder=self.tmp, port=port, ssh_port=1, servers=[("127.0.0.1", "op://Servers/R720/username", "op://Servers/R720/password")])
         login = Login(store)
         c = Client(self, hub, login)
         hub.start_sources()
@@ -118,7 +121,8 @@ class Sources(Case):
         c("POST", "/api/login", {"password": "correct horse battery"}, X_Fan_Key=None)
         c.key = c("GET", "/api/session")[1]["key"]
         state = c("GET", "/api/state?host=0")[1]
-        self.assertEqual((state["hosts"][0]["source"], state["hosts"][0]["connected"]), ("1Password", True))
+        h = state["hosts"][0]
+        self.assertEqual((h["source"], h["user_source"], h["user"], h["connected"]), ("1Password", "1Password", "root", True))
         for secret in ("test-pass", "ops_", "op://"):
             self.assertNotIn(secret, json.dumps(state))
         # The page can neither replace nor remove it
@@ -128,6 +132,33 @@ class Sources(Case):
         self.assertEqual(self.control(log), [AUTO])
         with open(store.path) as f:
             self.assertEqual(json.load(f)["hosts"], [])
+
+    def test_user_name_from_a_file(self):
+        port, _ = self.bmc()
+        hub = self.hub(self.secret, port, user=self.write("r720_user", "root\n"))
+        self.assertTrue(wait_for(hub.monitors))
+        h = hub.overview()[0]
+        self.assertEqual((h["user"], h["user_source"], h["source"]), ("root", "file", "file"))
+
+    def test_without_a_user_name_nothing_signs_in(self):
+        port, _ = self.bmc()
+        self.sign_ins.clear()
+        for text in ("\n", "a\nb\n"):
+            hub = self.hub(self.secret, port, user=self.write("r720_user", text))
+            self.assertTrue(wait_for(lambda: "empty or not valid" in str(hub.overview()[0]["error"])))
+            hub.close()
+        self.assertEqual(self.sign_ins, [])
+
+    def test_user_name_changed_while_running(self):
+        port, _ = self.bmc()
+        name = self.write("r720_user", "root")
+        hub = self.hub(self.secret, port, user=name)
+        self.assertTrue(wait_for(hub.monitors))
+        m = hub.monitors()[0]
+        self.restart_bmc(m, port, "test-pass", "--user", "fans")
+        self.write("r720_user", "fans")  # the old name gets no answer, which looks like a server that is off
+        self.assertTrue(wait_for(lambda: m.ipmi.user == "fans" and not m.error, 90))
+        self.assertIs(hub.monitors()[0], m)
 
     def test_a_refused_password_is_tried_once(self):
         port, _ = self.bmc()
@@ -191,17 +222,17 @@ class Sources(Case):
         self.assertEqual(hub.connect("127.0.0.1", "root", "new-pass"), host)
         self.assertTrue(wait_for(lambda: not m.rejected and not m.error, 30))
 
-    def restart_bmc(self, m, port, password):
-        """Restart it with another password right after a reading, so that no command is cut off halfway."""
+    def restart_bmc(self, m, port, password, *flags):
+        """Restart it with another sign-in right after a reading, so that no command is cut off halfway."""
         self.assertTrue(wait_for(lambda: m.thresholds))
         last = m.last_ok
         self.assertTrue(wait_for(lambda: m.last_ok != last))
         self.simulators[-1].kill()
         self.simulators[-1].wait()
-        self.run_simulator("fakebmc.py", "--port", port, "--log", os.path.join(self.tmp, "again"), "--password", password)
+        self.run_simulator("fakebmc.py", "--port", port, "--log", os.path.join(self.tmp, "again"), "--password", password, *flags)
 
     def test_command_line(self):
-        for bad in (["10.0.0.1", "root", "r720"], ["fans.example", "root", "/a"]):
+        for bad in (["10.0.0.1", "op://Servers/R720", "/a"], ["10.0.0.1", "root", "r720"], ["fans.example", "root", "/a"]):
             with self.assertRaises(SystemExit), mock.patch("sys.stderr"):
                 cli.main(["--server"] + bad)
         with self.assertRaises(SystemExit), mock.patch("sys.stderr"):

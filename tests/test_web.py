@@ -10,13 +10,13 @@ import time
 import unittest
 
 from helpers import AUTO, Case, Client
-from fanctl import brand
-from fanctl import login as login_module
-from fanctl import store as store_module
-from fanctl.hub import Hub
-from fanctl.login import Login
-from fanctl.store import LocalStore, ServerStore
-from fanctl.web import certificate, is_private, make_server
+from rackbreeze import brand
+from rackbreeze import login as login_module
+from rackbreeze import store as store_module
+from rackbreeze.hub import Hub
+from rackbreeze.login import Login
+from rackbreeze.store import LocalStore, ServerStore
+from rackbreeze.web import certificate, is_private, make_server
 
 PASSWORD = "correct horse battery"
 store_module.ROUNDS = 1000  # keeps the tests fast
@@ -124,14 +124,21 @@ class Hosted(Case):
 
     def test_page_shows_the_name_and_logo(self):
         page = self.start()("GET", "/")[1]
-        self.assertIn(json.dumps(brand.NAME, ensure_ascii=False), page)
-        self.assertNotRegex(page, "__[A-Z]+__")
-        self.assertEqual('rel="icon"' in page, bool(brand.LOGO))
-        brand.LOGO, old = '<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>', brand.LOGO
-        self.addCleanup(setattr, brand, "LOGO", old)
-        page = self.start()("GET", "/")[1]
+        self.assertIn("<title>%s</title>" % brand.NAME, page)
         self.assertEqual(page.count(brand.LOGO), 2)  # the list and the login
         self.assertIn('<link rel="icon" href="data:image/svg+xml,%3Csvg', page)
+        self.assertNotRegex(page, "__[A-Z]+__")
+
+    def test_data_from_before_the_new_name_is_kept(self):
+        c = self.start()
+        self.sign_in(c, "/api/setup", code=self.login.code)
+        self.store.put("192.0.2.1", "root", "test-pass")
+        new, old = os.path.join(self.tmp, "data", "rackbreeze.json"), os.path.join(self.tmp, "data", "fanctl.json")
+        os.rename(new, old)
+        c = self.start()
+        self.assertEqual(self.store.hosts(), [{"ip": "192.0.2.1", "user": "root", "saved": True}])
+        self.assertEqual(self.sign_in(c)[0], 200)
+        self.assertFalse(os.path.exists(old))
 
     def test_guessing_is_slowed_down(self):
         c = self.start()

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Lets the folder be run directly: python3 server-fan-control
+# Lets the folder be run directly: python3 rackbreeze
 import sys
 
-from fanctl.cli import main
+from rackbreeze.cli import main
 
 sys.exit(main())

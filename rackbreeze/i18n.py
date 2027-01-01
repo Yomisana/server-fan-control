@@ -6,7 +6,7 @@ LANGS = ("zh", "en")
 
 
 def system_language():
-    v = os.environ.get("FANCTL_LANG") or os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
+    v = os.environ.get("RACKBREEZE_LANG") or os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or ""
     return "zh" if v.lower().startswith("zh") else "en"
 
 

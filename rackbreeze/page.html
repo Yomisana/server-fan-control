@@ -3,7 +3,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title></title>__ICON__
+<title>__NAME__</title><link rel="icon" href="__ICON__">
 <style>
 *{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
 [hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:15px;font-weight:650}.soft{color:var(--soft);font-size:13px}a{color:var(--link)}
@@ -16,7 +16,7 @@ label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:blo
 dialog{border:1px solid var(--line);border-radius:calc(var(--r) + 4px);background:var(--card);color:var(--ink);padding:18px 20px 20px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#0007}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#sure .row{margin-top:16px}
 #door{min-height:100%;background:var(--band)}#door header{display:flex;gap:10px;align-items:center;padding:10px 18px;background:var(--side);color:var(--sideink);font-size:16px}#door select{background:none;border-color:transparent}#door option{color:#111;background:#fff}#door>.bad{max-width:400px;margin:24px auto 0}#door h2{font-size:20px}
 #app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100%}main{overflow-y:auto;height:100%}
-#drawer{display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--side);color:var(--sideink);border-right:1px solid var(--sideline)}#drawer button,#drawer select{background:none;border-color:transparent}.logo{display:flex;flex:none}.logo:empty{display:none}.logo svg{width:28px;height:28px}.brand b,#door header b{flex:1}.brand{display:flex;align-items:center;gap:10px;padding:12px 10px 8px 18px;font-size:16px}
+#drawer{display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--side);color:var(--sideink);border-right:1px solid var(--sideline)}#drawer button,#drawer select{background:none;border-color:transparent}.logo{display:flex;flex:none}.logo svg{width:28px;height:28px}.brand b,#door header b{flex:1}.brand{display:flex;align-items:center;gap:10px;padding:12px 10px 8px 18px;font-size:16px}
 #list{flex:1;overflow-y:auto;padding:4px 10px;display:flex;flex-direction:column;gap:2px}#drawer .entry{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r)}#drawer .entry.sub{margin-left:0;padding-left:16px}
 .entry b,.entry small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry small{font-size:12px;color:var(--sidesoft)}.entry b{font-weight:600}.vals{text-align:right;font-variant-numeric:tabular-nums}.vals b.hot{color:var(--sidebad)}
 #drawer .entry:hover{background:var(--sidehover)}#drawer .entry[aria-current]{background:var(--sideon);color:var(--sideonink)}.entry[aria-current] small{color:inherit;opacity:.8}
@@ -30,7 +30,7 @@ svg text{fill:var(--soft);font-size:12px}svg text.strong{fill:var(--ink);font-we
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin-top:4px}.legend i,#tip i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.legend i.dotkey{width:9px;height:9px;border-radius:50%}
 #tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:7px 10px;font-size:13px;z-index:30;box-shadow:0 3px 12px #0003}
 .blank{text-align:center;padding:12vh 20px;display:grid;gap:12px;justify-items:center}
-@media(max-width:860px){#app,.folded #app{grid-template-columns:minmax(0,1fr)}#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:20;transform:translateX(-102%);transition:transform .18s;visibility:hidden}.open #drawer{transform:none;visibility:visible}.open #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:19}#fold{display:none}.brand{padding-top:16px}.folded .brand b,.folded .entry small{display:block}.folded .brand .logo:not(:empty){display:flex}.folded #addopen span[data-t]{display:inline}.folded .foot{display:flex}#bar{flex-wrap:wrap}#bar .title{flex:1 1 60%}}
+@media(max-width:860px){#app,.folded #app{grid-template-columns:minmax(0,1fr)}#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:20;transform:translateX(-102%);transition:transform .18s;visibility:hidden}.open #drawer{transform:none;visibility:visible}.open #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:19}#fold{display:none}.brand{padding-top:16px}.folded .brand b,.folded .entry small{display:block}.folded .brand .logo{display:flex}.folded #addopen span[data-t]{display:inline}.folded .foot{display:flex}#bar{flex-wrap:wrap}#bar .title{flex:1 1 60%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* A dark list, a quiet page, and one strip of figures on top */
 :root{color-scheme:light;--r:7px;--bg:#fff;--card:#fff;--ink:#15211f;--soft:#5d6b69;--line:#dfe6e4;--edge:#9fb0ad;--link:#0b6a66;--act:#0b6a66;--onact:#fff;--focus:#0b6a66;--good:#35b779;--bad:#b3261e;--badbg:#fdeae8;--warnbg:#fff3d1;--band:#f1f6f5;
@@ -50,26 +50,26 @@ main{padding:0 0 40px}#bar{padding:14px 28px}h1{font-size:25px;font-weight:700}m
 </head>
 <body data-mode="__MODE__">
 <div id="door" hidden>
-<header><span class="logo" aria-hidden="true">__LOGO__</span><b data-t="title"></b><select class="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select></header>
+<header><span class="logo" aria-hidden="true">__LOGO__</span><b>__NAME__</b><select class="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select></header>
 <p class="bad" id="closed" role="alert" hidden></p>
 <form class="narrow" id="setupform" method="post" hidden>
  <h2 data-t="setupTitle"></h2><p class="soft" data-t="setupHelp"></p>
  <label class="f"><span data-t="code"></span><input class="t" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-1p-ignore required></label>
- <input class="away" id="newuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+ <input class="away" id="newuser" name="username" value="rackbreeze" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
  <label class="f"><span data-t="newPassword"></span><input type="password" id="new1" name="new-password" autocomplete="new-password" minlength="10" required></label>
  <label class="f"><span data-t="again"></span><input type="password" id="new2" name="new-password-again" autocomplete="new-password" required></label>
  <button class="main" data-t="setup"></button><p id="setuperror" role="alert"></p>
 </form>
 <form class="narrow" id="loginform" method="post" hidden>
  <h2 data-t="loginTitle"></h2>
- <input class="away" id="loginuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
+ <input class="away" id="loginuser" name="username" value="rackbreeze" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
  <label class="f"><span data-t="loginPassword"></span><input type="password" id="pass" name="password" autocomplete="current-password" required></label>
  <button class="main" data-t="login"></button><p id="loginerror" role="alert"></p>
 </form>
 </div>
 <div id="app" hidden>
 <aside id="drawer">
- <div class="brand"><span class="logo" aria-hidden="true">__LOGO__</span><b data-t="title"></b><button id="fold" class="icon" data-a="fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+ <div class="brand"><span class="logo" aria-hidden="true">__LOGO__</span><b>__NAME__</b><button id="fold" class="icon" data-a="fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
  <nav id="list" data-a="menu"></nav>
  <button id="addopen"><span class="plus" aria-hidden="true">+</span><span data-t="add"></span></button>
  <div class="foot"><select class="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select><button id="logout" data-t="logout" hidden></button></div>
@@ -130,8 +130,7 @@ main{padding:0 0 40px}#bar{padding:14px 28px}h1{font-size:25px;font-weight:700}m
 <div id="tip" hidden></div>
 <script nonce="__NONCE__">
 "use strict";
-const WORDS={"title":__NAME__,
-"console":["打開管理網頁", "Open management page"],
+const WORDS={"console":["打開管理網頁", "Open management page"],
 "logout":["登出", "Log out"],
 "setupTitle":["設定登入密碼", "Set a login password"],
 "setupHelp":["設定碼在服務的紀錄裡。用 Docker 的話，執行 docker compose logs 就看得到。", "The setup code is in the log of the service. With Docker, run docker compose logs to see it."],
@@ -263,7 +262,7 @@ const Design={
       e.append(live&&b.fans.length?h("div",null,"mini",...b.fans.map(f=>{const i=h("i");i.style.setProperty("--p",(f.percent||0)+"%");return h("span",null,"",h("b",f.percent==null?"–":f.percent+"%"),i,num(f.value))})):h("p",s.error||b.word,"soft none"));return e}))}};
 const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",server=document.body.dataset.mode==="server";
 let key=new URLSearchParams(location.search).get("k")||"",hist=[],next=0,all=null,st=null,busy=false,note="",host=null,turn=0,seeded=null,timer=0,picked=false; // host null is the overview
-let lang=(()=>{try{const v=localStorage.getItem("fanctl-lang");if(v==="zh"||v==="en")return v}catch(e){}return navigator.language.toLowerCase().startsWith("zh")?"zh":"en"})();
+let lang=(()=>{try{const v=localStorage.getItem("rackbreeze-lang");if(v==="zh"||v==="en")return v}catch(e){}return navigator.language.toLowerCase().startsWith("zh")?"zh":"en"})();
 const msg=(k,...a)=>WORDS[k][lang==="zh"?0:1].replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
 const h=(n,t,c,...kids)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;e.append(...kids);return e};
@@ -331,12 +330,12 @@ async function api(path,body){
   const post=body!==undefined,r=await fetch(path,{method:post?"POST":"GET",headers:{"X-Fan-Key":key,"X-Fan-Lang":lang,...(post?{"Content-Type":"application/json"}:{})},body:post?JSON.stringify(body):undefined});
   const j=await r.json();if(!r.ok){const e=new Error(j.error||msg("failed"));e.status=r.status;throw e}return j}
 const say=e=>e instanceof TypeError?msg("lost"):e.message;
-function words(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";document.title=msg("title");for(const e of document.querySelectorAll(".lang"))e.value=lang;
+function words(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";for(const e of document.querySelectorAll(".lang"))e.value=lang;
   for(const e of document.querySelectorAll("[data-t]"))e.textContent=msg(e.dataset.t);for(const e of document.querySelectorAll("[data-a]")){e.setAttribute("aria-label",msg(e.dataset.a));if(e.tagName==="BUTTON")e.title=msg(e.dataset.a)}}
 function ask(text,yes,go){$("ask").textContent=text;$("yes").textContent=yes;$("confirm").hidden=false;$("yes").onclick=()=>{$("confirm").hidden=true;go()};$("yes").focus()}
 function choose(id){picked=true;host=id;hist=[];next=0;note="";st=null;$("confirm").hidden=true;drawer(false)}
 function drawer(open){document.body.classList.toggle("open",open);$("menu").setAttribute("aria-expanded",open)}
-function fold(v){document.body.classList.toggle("folded",v);$("fold").dataset.a=v?"unfold":"fold";$("fold").setAttribute("aria-label",msg($("fold").dataset.a));$("fold").title=msg($("fold").dataset.a);try{localStorage.setItem("fanctl-fold",v?"1":"")}catch(e){}}
+function fold(v){document.body.classList.toggle("folded",v);$("fold").dataset.a=v?"unfold":"fold";$("fold").setAttribute("aria-label",msg($("fold").dataset.a));$("fold").title=msg($("fold").dataset.a);try{localStorage.setItem("rackbreeze-fold",v?"1":"")}catch(e){}}
 function openAdd(s){$("adderror").textContent="";if(s){$("ip").value=s.ip;$("user").value=s.user;keep(s.saved?"Saved":"Manager")}$("adding").showModal();$(s?"bmc":"ip").focus()}
 function fix(s){if(s.busy)return;if(s.source)return api("/api/refresh",{host:s.id}).then(pull,()=>{});openAdd(s)}
 const kept=()=>document.querySelector("[name=keep]:checked").value;
@@ -393,7 +392,7 @@ $("fixed").onclick=()=>{const n=+$("num").value;if($("num").value===""||!Number.
 $("remove").onclick=()=>{const s=all.find(x=>x.id===host);$("sureask").textContent=msg("removeAsk",s.ip);$("sure").showModal()};
 $("sureyes").onclick=async()=>{$("sure").close();const id=host;try{await api("/api/remove",{host:id});host=null;st=null}catch(e){note=say(e)}pull()};
 $("no").onclick=()=>{$("confirm").hidden=true};$("refresh").onclick=()=>act("/api/refresh",{},msg("refreshing")).then(()=>setTimeout(pull,1500));$("span").onchange=draw;
-for(const e of document.querySelectorAll(".lang"))e.onchange=()=>{lang=e.value;try{localStorage.setItem("fanctl-lang",lang)}catch(e){}note="";$("confirm").hidden=true;words();fold(document.body.classList.contains("folded"));if(!$("app").hidden)pull()};
+for(const e of document.querySelectorAll(".lang"))e.onchange=()=>{lang=e.value;try{localStorage.setItem("rackbreeze-lang",lang)}catch(e){}note="";$("confirm").hidden=true;words();fold(document.body.classList.contains("folded"));if(!$("app").hidden)pull()};
 $("menu").onclick=()=>drawer(!document.body.classList.contains("open"));$("scrim").onclick=()=>drawer(false);$("fold").onclick=()=>fold(!document.body.classList.contains("folded"));
 addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
 for(const i of["addopen","addfirst"])$(i).onclick=()=>{drawer(false);openAdd()};
@@ -415,7 +414,7 @@ async function enter(){
   if(server){try{const s=await api("/api/session");state=s.state;key=s.key||"";show("closed","");show("lost","")}catch(e){$("door").hidden=!$("app").hidden;for(const i of["closed","lost"])show(i,say(e));timer=setInterval(enter,5000);return}}
   $("setupform").hidden=state!=="setup";$("loginform").hidden=state!=="login";$("app").hidden=state!=="ok";$("door").hidden=state==="ok";$("logout").hidden=!server||state!=="ok";
   if(state==="ok"){await pull();clearInterval(timer);timer=setInterval(pull,3000)}else $(state==="setup"?"code":"pass").focus()}
-words();try{if(localStorage.getItem("fanctl-fold"))fold(true)}catch(e){}enter();
+words();try{if(localStorage.getItem("rackbreeze-fold"))fold(true)}catch(e){}enter();
 </script>
 </body>
 </html>

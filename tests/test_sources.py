@@ -7,12 +7,12 @@ import unittest
 from unittest import mock
 
 from helpers import AUTO, Case, Client
-from fanctl import cli, hub as hub_module, sources
-from fanctl.hub import Hub
-from fanctl.i18n import Problem
-from fanctl.ipmi import Ipmi, IpmiError, Rejected
-from fanctl.login import Login
-from fanctl.store import LocalStore, ServerStore
+from rackbreeze import cli, hub as hub_module, sources
+from rackbreeze.hub import Hub
+from rackbreeze.i18n import Problem
+from rackbreeze.ipmi import Ipmi, IpmiError, Rejected
+from rackbreeze.login import Login
+from rackbreeze.store import LocalStore, ServerStore
 
 FAKE_OP = """#!/bin/sh
 echo "$@" >> %(log)s

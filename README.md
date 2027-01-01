@@ -1,4 +1,9 @@
-# server-fan-control
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark-bg.svg">
+  <img src="docs/logo-light-bg.svg" width="88" alt="The Rackbreeze logo">
+</picture>
+
+# Rackbreeze
 
 [繁體中文](README.zh-TW.md)
 
@@ -37,8 +42,8 @@ Tried on real hardware so far: a PowerEdge R720 with iDRAC7 firmware 2.65, for r
 You need a machine that is always on, with Docker. The image builds from Ubuntu 24.04, for amd64 and arm64.
 
 ```bash
-git clone https://github.com/Yomisana/server-fan-control.git
-cd server-fan-control
+git clone https://github.com/Yomisana/rackbreeze.git
+cd rackbreeze
 docker compose up -d --build
 docker compose logs
 ```
@@ -55,7 +60,7 @@ docker compose logs
 For Linux and macOS with Python 3.9 or later and ipmitool (`brew install ipmitool`, or `sudo apt install ipmitool`):
 
 ```bash
-python3 -m fanctl
+python3 -m rackbreeze
 ```
 
 It asks for the address and password in the terminal and opens a page that only this computer can reach. `--status` prints the readings once, `--auto` goes back to automatic, and `--help` lists the rest.
@@ -73,7 +78,7 @@ It asks for the address and password in the terminal and opens a page that only 
 - Server passwords are never sent back to the browser, logged, or put on a command line.
 - They are kept in memory only, unless you choose to store them in this service or set up a source, see below. A stored password is encrypted with a key made from your login password. After a restart, the service can use it only once somebody has logged in.
 - The login password is stored as a salted PBKDF2 hash. After five wrong tries from one address, that address waits a minute.
-- Forgot the login password? Stop the service and delete `fanctl.json` in the data volume. The server list and stored passwords are lost with it.
+- Forgot the login password? Stop the service and delete `rackbreeze.json` in the data volume. The server list and stored passwords are lost with it.
 - The connection is encrypted with a self-made certificate. Behind your own HTTPS proxy, use `--http` and pass the `Host` header on unchanged.
 - A password that a server refused is not tried again automatically, so that the account is not locked.
 - The first ssh connection to a server trusts the key that it shows. A changed key is refused later.
@@ -96,7 +101,7 @@ This tool supports reading the user name and password of your servers from a pas
 The page has ordinary login forms, so 1Password, Apple Passwords and the password managers built into browsers can fill in both fields. A web page can't see which one you have. Your browser's settings decide which one appears.
 
 - **Certificate warnings.** If your browser showed a certificate warning for this page, Chrome's own password manager does not save or fill here. This is [built into Chrome](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/password_manager/chrome_password_manager_client.cc), and Chromium browsers often behave the same. It works once your devices trust the certificate, for example with a name in your own domain and a reverse proxy in front, see `--http` above. Apple Passwords in Safari and the 1Password extension were not tested with such a page.
-- **Which login is which.** Every login here belongs to one web address. The login of this page always has the user name `server-fan-control`. If several servers have the same user name, enter it as `name@IP`, such as `root@192.0.2.10`. Otherwise a password manager that keeps one entry per user name replaces one with the other. When such an entry is filled in, the IP address is filled in too.
+- **Which login is which.** Every login here belongs to one web address. The login of this page always has the user name `rackbreeze`. If several servers have the same user name, enter it as `name@IP`, such as `root@192.0.2.10`. Otherwise a password manager that keeps one entry per user name replaces one with the other. When such an entry is filled in, the IP address is filled in too.
 - **An entry saved for the iDRAC itself** may not be suggested, because it has another address. Search for it, or add the address of this page to the entry.
 
 ### Let the service read it from a password manager
@@ -155,11 +160,11 @@ What to know:
 - ipmitool and ssh need the user name on their command line, so other programs on that machine can see it. The password is never there.
 - 1Password Connect is not supported.
 
-Without Docker, `python3 -m fanctl --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` asks the 1Password app on your computer through the [`op` command](https://www.1password.dev/cli/app-integration/), so no token is needed.
+Without Docker, `python3 -m rackbreeze --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` asks the 1Password app on your computer through the [`op` command](https://www.1password.dev/cli/app-integration/), so no token is needed.
 
 ## Add a vendor
 
-Each vendor is one module in `fanctl/vendors/`. Subclass `Readonly`, return `True` from `check()` only for models and firmware that are known to work, and add the class to `MODULES`. Supermicro would be a good next one.
+Each vendor is one module in `rackbreeze/vendors/`. Subclass `Readonly`, return `True` from `check()` only for models and firmware that are known to work, and add the class to `MODULES`. Supermicro would be a good next one.
 
 ## Tests
 

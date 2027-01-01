@@ -39,7 +39,7 @@ def certificate(folder):
         old = os.umask(0o077)
         try:
             subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
-                            "-days", "3650", "-subj", "/CN=server-fan-control", "-keyout", key, "-out", cert],
+                            "-days", "3650", "-subj", "/CN=rackbreeze", "-keyout", key, "-out", cert],
                            check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         finally:
             os.umask(old)
@@ -73,13 +73,12 @@ def make_server(hub, login=None, address=("127.0.0.1", 0), tls_files=None):
     """Return (server, key). The key is None in self-hosted mode."""
     key = None if login else secrets.token_urlsafe(24)
     page = pkgutil.get_data(__package__, "page.html").decode("utf-8")
-    icon = '<link rel="icon" href="data:image/svg+xml,%s">' % quote(brand.LOGO) if brand.LOGO else ""
-    for k, v in (("__ICON__", icon), ("__LOGO__", brand.LOGO), ("__NAME__", json.dumps(brand.NAME, ensure_ascii=False))):
+    for k, v in (("__ICON__", "data:image/svg+xml," + quote(brand.ICON)), ("__LOGO__", brand.LOGO), ("__NAME__", brand.NAME)):
         page = page.replace(k, v)
-    cookie = "__Host-fanctl" if tls_files else "fanctl"
+    cookie = "__Host-rackbreeze" if tls_files else "rackbreeze"
 
     class Handler(BaseHTTPRequestHandler):
-        server_version, sys_version = "fanctl", ""
+        server_version, sys_version = "rackbreeze", ""
 
         def log_message(self, *a):
             pass

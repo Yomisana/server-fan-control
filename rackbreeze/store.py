@@ -36,7 +36,7 @@ class LocalStore:
     can_remember = False
 
     def __init__(self, path=None):
-        self.path = path or os.path.expanduser("~/.fanctl.json")
+        self.path = path or os.path.expanduser("~/.rackbreeze.json")
         self.lock = threading.Lock()
         try:
             with open(self.path, encoding="utf-8") as f:
@@ -79,7 +79,10 @@ class ServerStore(LocalStore):
     def __init__(self, folder):
         os.makedirs(folder, exist_ok=True)
         self.folder, self.key = folder, None
-        super().__init__(os.path.join(folder, "fanctl.json"))
+        path, old = os.path.join(folder, "rackbreeze.json"), os.path.join(folder, "fanctl.json")
+        if os.path.exists(old) and not os.path.exists(path):  # the name before 0.4.0
+            os.replace(old, path)
+        super().__init__(path)
 
     def put(self, ip, user, password=None):
         super().put(ip, user if password is not None else "", password)  # without a password to keep, only the address is kept

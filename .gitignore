@@ -6,7 +6,7 @@ secrets/
 compose.override.yaml
 data/
 fan-logs/
-fanctl.json
+rackbreeze.json
 *.pem
 known_hosts
 *.csv

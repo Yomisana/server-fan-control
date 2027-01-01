@@ -1,4 +1,9 @@
-# server-fan-control
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark-bg.svg">
+  <img src="docs/logo-light-bg.svg" width="88" alt="Rackbreeze 的 logo">
+</picture>
+
+# Rackbreeze
 
 [English](README.md)
 
@@ -37,8 +42,8 @@
 需要一台常開、裝好 Docker 的機器。映像檔以 Ubuntu 24.04 建置，支援 amd64 和 arm64。
 
 ```bash
-git clone https://github.com/Yomisana/server-fan-control.git
-cd server-fan-control
+git clone https://github.com/Yomisana/rackbreeze.git
+cd rackbreeze
 docker compose up -d --build
 docker compose logs
 ```
@@ -55,7 +60,7 @@ docker compose logs
 適用 Linux 和 macOS，需要 Python 3.9 以上和 ipmitool（`brew install ipmitool` 或 `sudo apt install ipmitool`）：
 
 ```bash
-python3 -m fanctl
+python3 -m rackbreeze
 ```
 
 它會在終端機問 IP 和密碼，再打開只有這台電腦連得到的網頁。`--status` 印一次讀數，`--auto` 恢復自動，`--help` 列出其他選項。
@@ -73,7 +78,7 @@ python3 -m fanctl
 - 伺服器的密碼不會傳回瀏覽器、不會寫進紀錄，也不會出現在指令列。
 - 密碼只留在記憶體，除非你選擇存在這個服務裡，或設定了下面的來源。存下來的密碼會用登入密碼產生的金鑰加密。服務重新啟動後，要有人登入才能使用。
 - 登入密碼以加鹽的 PBKDF2 雜湊保存。同一個位址連續輸錯五次，要等一分鐘。
-- 忘記登入密碼時，請停止服務，刪除資料磁碟區裡的 `fanctl.json`。伺服器清單和存下來的密碼會一起消失。
+- 忘記登入密碼時，請停止服務，刪除資料磁碟區裡的 `rackbreeze.json`。伺服器清單和存下來的密碼會一起消失。
 - 連線會用服務自己產生的憑證加密。前面有自己的 HTTPS 代理時，請用 `--http`，並讓代理原樣傳遞 `Host` 標頭。
 - 伺服器拒絕過的密碼不會自動重試，避免帳號被鎖。
 - 第一次用 ssh 連到伺服器時，會信任它給的金鑰。之後金鑰如果變了，就會拒絕連線。
@@ -96,7 +101,7 @@ python3 -m fanctl
 網頁用的是一般的登入表單，所以 1Password、Apple 密碼和瀏覽器內建的密碼管理員都可以填入帳號和密碼。網頁看不到你用哪一個，會出現哪一個由瀏覽器的設定決定。
 
 - **憑證警告：** 如果瀏覽器打開這個網頁時出現過憑證警告，Chrome 內建的密碼管理員不會在這裡儲存或填入。這是 [Chrome 本身的規則](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/browser/password_manager/chrome_password_manager_client.cc)，其他 Chromium 瀏覽器也常常一樣。要讓它能用，你的裝置必須信任這個網頁的憑證，例如用自己網域的名稱，前面加一層反向代理，見上面的 `--http`。Safari 的 Apple 密碼和 1Password 擴充功能還沒在這種網頁上測過。
-- **分辨每一組登入資料：** 這裡的登入資料都屬於同一個網址。這個網頁自己的登入固定用帳號 `server-fan-control`。有幾台伺服器的帳號相同時，請打成 `帳號@IP`，例如 `root@192.0.2.10`。否則每個帳號只留一筆的密碼管理員，會用新的蓋掉舊的。填入這種帳號時，IP 也會一起填好。
+- **分辨每一組登入資料：** 這裡的登入資料都屬於同一個網址。這個網頁自己的登入固定用帳號 `rackbreeze`。有幾台伺服器的帳號相同時，請打成 `帳號@IP`，例如 `root@192.0.2.10`。否則每個帳號只留一筆的密碼管理員，會用新的蓋掉舊的。填入這種帳號時，IP 也會一起填好。
 - **存給 iDRAC 自己的項目：** 網址不同，所以可能不會自動建議。請搜尋它，或把這個網頁的位址加進那個項目。
 
 ### 讓服務自己從密碼管理員讀
@@ -155,11 +160,11 @@ secrets:
 - ipmitool 和 ssh 需要把帳號放在指令列，所以那台機器上的其他程式看得到帳號。密碼不會出現在那裡。
 - 不支援 1Password Connect。
 
-不用 Docker 時，`python3 -m fanctl --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` 會透過 [`op` 指令](https://www.1password.dev/cli/app-integration/)問你電腦上的 1Password App，不需要權杖。
+不用 Docker 時，`python3 -m rackbreeze --server 192.0.2.10 "op://Private/R720/username" "op://Private/R720/password"` 會透過 [`op` 指令](https://www.1password.dev/cli/app-integration/)問你電腦上的 1Password App，不需要權杖。
 
 ## 加入新的廠牌
 
-每個廠牌是 `fanctl/vendors/` 裡的一個模組。繼承 `Readonly`，只在確定可用的型號和韌體讓 `check()` 回傳 `True`，再把類別加進 `MODULES`。下一個適合做的是 Supermicro。
+每個廠牌是 `rackbreeze/vendors/` 裡的一個模組。繼承 `Readonly`，只在確定可用的型號和韌體讓 `check()` 回傳 `True`，再把類別加進 `MODULES`。下一個適合做的是 Supermicro。
 
 ## 測試
 

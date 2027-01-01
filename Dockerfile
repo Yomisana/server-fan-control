@@ -9,7 +9,7 @@ RUN apt-get update \
  && install -d -o fan -g fan -m 700 /data
 
 COPY LICENSE NOTICE /app/
-COPY fanctl /app/fanctl
+COPY rackbreeze /app/rackbreeze
 
 WORKDIR /app
 USER fan
@@ -17,7 +17,7 @@ VOLUME /data
 EXPOSE 8443
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 HEALTHCHECK --interval=60s --timeout=5s CMD ["python3", "-c", "import socket; socket.create_connection(('127.0.0.1', 8443), 3)"]
-ENTRYPOINT ["tini", "--", "python3", "-m", "fanctl", "--serve", "--data", "/data"]
+ENTRYPOINT ["tini", "--", "python3", "-m", "rackbreeze", "--serve", "--data", "/data"]
 
 # With the op command of 1Password, for passwords that come from there. Build it with --target with-1password
 FROM base AS with-1password

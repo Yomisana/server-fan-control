@@ -156,7 +156,7 @@ def serve(a):
     server, _ = make_server(hub, login, ("", a.listen), None if a.http else certificate(a.data))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     hub.start_sources()
-    print("%s %s, port %d (%s)" % (T(*brand.NAME), __version__, a.listen, "http" if a.http else "https"))
+    print("%s %s, port %d (%s)" % (brand.NAME, __version__, a.listen, "http" if a.http else "https"))
     if login.code:
         print(T("第一次使用：打開網頁，輸入這個設定碼：%s", "First start: open the page and enter this setup code: %s", login.code))
     sys.stdout.flush()
@@ -171,7 +171,7 @@ def serve(a):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="fanctl", description=str(T(
+    p = argparse.ArgumentParser(prog="rackbreeze", description=str(T(
         "伺服器風扇工具。不加選項會在這台電腦上打開網頁畫面。", "Server fan control. Without options it opens the page on this computer.")))
     p.add_argument("--version", action="version", version=__version__)
     p.add_argument("--ip", type=ip_address, help=str(T("只連這一台的管理介面", "connect only this management IP address")))
@@ -190,7 +190,7 @@ def main(argv=None):
     g.add_argument("--serve", action="store_true", help=str(T("自架模式，要登入，給內部網路的其他裝置用", "self-hosted mode with a login, for other devices on the LAN")))
     s = p.add_argument_group("--serve")
     s.add_argument("--listen", type=int, default=8443, metavar="PORT", help=str(T("網頁的連接埠，預設 8443", "port of the page, 8443 by default")))
-    s.add_argument("--data", default=os.path.expanduser("~/.server-fan-control"), metavar="FOLDER", help=str(T("存放設定和紀錄的資料夾", "folder for settings and logs")))
+    s.add_argument("--data", default=os.path.expanduser("~/.rackbreeze"), metavar="FOLDER", help=str(T("存放設定和紀錄的資料夾", "folder for settings and logs")))
     s.add_argument("--http", action="store_true", help=str(T("不加密，只在前面有 HTTPS 代理時使用", "no encryption, only for use behind an HTTPS proxy")))
     s.add_argument("--on-stop", choices=("auto", "keep"), default="auto", help=str(T("服務停止時恢復自動，或維持固定", "when the service stops: go back to automatic, or keep the fixed speed")))
     s.add_argument("--keep-days", type=int, default=30, help=str(T("紀錄保留幾天，預設 30", "days to keep the logs, 30 by default")))

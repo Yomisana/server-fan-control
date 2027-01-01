@@ -13,6 +13,7 @@ import tempfile
 from .i18n import Problem, T
 
 COMMAND = "racadm getsensorinfo"
+ASKPASS = '#!/bin/sh\nprintf "%s\\n" "$RACKBREEZE_SSH_PASSWORD"\n'  # gives ssh the password without writing it anywhere
 OPTIONS = ["-F", "/dev/null", "-T", "-o", "StrictHostKeyChecking=accept-new", "-o", "ConnectTimeout=15",
            "-o", "PubkeyAuthentication=no", "-o", "PreferredAuthentications=password,keyboard-interactive",
            "-o", "NumberOfPasswordPrompts=1", "-o", "ServerAliveInterval=20",
@@ -53,10 +54,17 @@ class Racadm:
             raise RacadmError(T("這台電腦沒有 ssh", "ssh is not installed here"))
         self.dir = tempfile.mkdtemp(prefix="fan", dir="/tmp")  # short on purpose: socket paths have a length limit. Mode 0700
         self.askpass = os.path.join(self.helper_folder or self.dir, "askpass")
-        if not os.path.exists(self.askpass):
-            with open(self.askpass, "w") as f:
-                f.write('#!/bin/sh\nprintf "%s\\n" "$FANCTL_SSH_PASSWORD"\n')
-            os.chmod(self.askpass, 0o700)
+        try:
+            with open(self.askpass) as f:
+                old = f.read()
+        except OSError:
+            old = None
+        if old != ASKPASS:  # missing, or left by another version in a folder that is kept
+            tmp = "%s.%d.%d" % (self.askpass, os.getpid(), id(self))
+            with open(tmp, "w") as f:
+                f.write(ASKPASS)
+            os.chmod(tmp, 0o700)
+            os.replace(tmp, self.askpass)  # at once, since other connections may be using it
         if not os.access(self.askpass, os.X_OK):
             raise RacadmError(T("%s 裡不能執行程式，所以不能用 ssh", "programs can't run from %s, so ssh can't be used", os.path.dirname(self.askpass)))
 
@@ -64,7 +72,7 @@ class Racadm:
         folder = self.dir
         if not folder:
             raise RacadmError(T("已經停止", "stopped"))
-        env = dict(os.environ, FANCTL_SSH_PASSWORD=self._password, SSH_ASKPASS=self.askpass, SSH_ASKPASS_REQUIRE="force", LC_ALL="C")
+        env = dict(os.environ, RACKBREEZE_SSH_PASSWORD=self._password, SSH_ASKPASS=self.askpass, SSH_ASKPASS_REQUIRE="force", LC_ALL="C")
         env.setdefault("DISPLAY", ":0")  # older ssh versions need this before they use askpass
         cmd = ["ssh"] + OPTIONS + (["-o", "UserKnownHostsFile=" + self.known_hosts] if self.known_hosts else [])
         cmd += ["-S", os.path.join(folder, "s"), "-p", str(self.port), "-l", self.user] + extra

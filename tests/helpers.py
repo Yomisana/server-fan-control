@@ -13,12 +13,12 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from fanctl import racadm  # noqa: E402
-from fanctl.ipmi import Ipmi, IpmiError, identify  # noqa: E402
-from fanctl.vendors import pick  # noqa: E402
-from fanctl.web import make_server  # noqa: E402
+from rackbreeze import racadm  # noqa: E402
+from rackbreeze.ipmi import Ipmi, IpmiError, identify  # noqa: E402
+from rackbreeze.vendors import pick  # noqa: E402
+from rackbreeze.web import make_server  # noqa: E402
 
-os.environ["FANCTL_LANG"] = "en"
+os.environ["RACKBREEZE_LANG"] = "en"
 racadm.OPTIONS = racadm.OPTIONS + ["-o", "LogLevel=ERROR"]
 racadm.Racadm.known_hosts = "/dev/null"  # the simulated host key is new every time
 SIMULATORS = os.environ.get("SIMULATOR_PYTHON", sys.executable)  # a Python that has pyghmi and paramiko

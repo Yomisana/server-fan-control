@@ -5,10 +5,10 @@ import time
 import unittest
 
 from helpers import AUTO, HERE, MANUAL, Case
-from fanctl.i18n import Refused
-from fanctl.ipmi import Ipmi, IpmiError, find_ipmitool, identify, parse_sdr, parse_thresholds
-from fanctl.monitor import Monitor
-from fanctl.racadm import Racadm, parse_fans
+from rackbreeze.i18n import Refused
+from rackbreeze.ipmi import Ipmi, IpmiError, find_ipmitool, identify, parse_sdr, parse_thresholds
+from rackbreeze.monitor import Monitor
+from rackbreeze.racadm import Racadm, parse_fans
 
 
 class Identify(Case):
@@ -137,6 +137,15 @@ class Percent(Case):
             self.assertNotIn("test-pass", f.read())
         r.close()
         self.assertFalse(os.path.exists(folder))
+
+    def test_helper_of_an_older_version_is_replaced(self):
+        old = os.path.join(self.tmp, "askpass")
+        with open(old, "w") as f:
+            f.write('#!/bin/sh\nprintf "%s\\n" "$FANCTL_SSH_PASSWORD"\n')
+        os.chmod(old, 0o700)
+        r = self.reader("test-pass")
+        r.helper_folder = self.tmp
+        self.assertEqual(len(r.fans()), 6)
 
     def test_works_when_sharing_is_refused(self):
         r = self.reader("test-pass", "--one-channel")

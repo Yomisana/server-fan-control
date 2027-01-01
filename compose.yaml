@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 # LAN use only. Do not forward this port from your router or publish it on the internet.
+# Docker names the container and the data volume after this folder, so keep the folder when you update.
 services:
   fans:
     build: .
-    image: server-fan-control
+    image: rackbreeze
     restart: unless-stopped
     ports:
       - "8443:8443"
     environment:
       TZ: UTC             # for the log files, for example Asia/Taipei
-      FANCTL_LANG: en     # language of the container log: en or zh
+      RACKBREEZE_LANG: en     # language of the container log: en or zh
     # command: ["--on-stop", "keep"]   # keep a fixed speed when the service stops
     volumes:
       - data:/data

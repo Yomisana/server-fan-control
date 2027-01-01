@@ -101,7 +101,7 @@ python3 -m fanctl
 
 ```bash
 mkdir -p -m 700 secrets
-read -rsp 'Token: ' T && printf %s "$T" | sudo install -m 400 -o 10001 /dev/stdin secrets/op_token; unset T
+read -rsp 'Token: ' T && printf %s "$T" | sudo sh -c 'cat > secrets/op_token && chown 10001 secrets/op_token && chmod 400 secrets/op_token'; unset T
 ```
 
 4. 寫好 `compose.override.yaml`，換成你的位址、帳號和 reference，再執行 `docker compose up -d --build`。

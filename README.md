@@ -101,7 +101,7 @@ Put your settings in `compose.override.yaml`. Docker Compose reads it by itself 
 
 ```bash
 mkdir -p -m 700 secrets
-read -rsp 'Token: ' T && printf %s "$T" | sudo install -m 400 -o 10001 /dev/stdin secrets/op_token; unset T
+read -rsp 'Token: ' T && printf %s "$T" | sudo sh -c 'cat > secrets/op_token && chown 10001 secrets/op_token && chmod 400 secrets/op_token'; unset T
 ```
 
 4. Write `compose.override.yaml` with your own address, user name and reference, then run `docker compose up -d --build`.

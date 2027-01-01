@@ -18,8 +18,9 @@ import sys
 import traceback
 from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
+from . import brand
 from .i18n import LANGS, Problem, Refused, T, message_of
 
 TAILSCALE = ipaddress.ip_network("100.64.0.0/10")  # shared address space, used by Tailscale and similar
@@ -72,6 +73,9 @@ def make_server(hub, login=None, address=("127.0.0.1", 0), tls_files=None):
     """Return (server, key). The key is None in self-hosted mode."""
     key = None if login else secrets.token_urlsafe(24)
     page = pkgutil.get_data(__package__, "page.html").decode("utf-8")
+    icon = '<link rel="icon" href="data:image/svg+xml,%s">' % quote(brand.LOGO) if brand.LOGO else ""
+    for k, v in (("__ICON__", icon), ("__LOGO__", brand.LOGO), ("__NAME__", json.dumps(brand.NAME, ensure_ascii=False))):
+        page = page.replace(k, v)
     cookie = "__Host-fanctl" if tls_files else "fanctl"
 
     class Handler(BaseHTTPRequestHandler):
@@ -131,7 +135,7 @@ def make_server(hub, login=None, address=("127.0.0.1", 0), tls_files=None):
                 return self.answer(403, {"error": T("只接受內部網路的連線。", "Only private network addresses are accepted.")})
             if u.path == "/" and (login or self.signed_in(q.get("k"))):
                 nonce = secrets.token_urlsafe(12)
-                csp = ("default-src 'none'; script-src 'nonce-%s'; style-src 'unsafe-inline'; connect-src 'self'; "
+                csp = ("default-src 'none'; script-src 'nonce-%s'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; "
                        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % nonce)
                 return self.answer(200, page.replace("__NONCE__", nonce).replace("__MODE__", "server" if login else "local"),
                                    "text/html; charset=utf-8", [("Content-Security-Policy", csp)])

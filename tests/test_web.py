@@ -10,6 +10,7 @@ import time
 import unittest
 
 from helpers import AUTO, Case, Client
+from fanctl import brand
 from fanctl import login as login_module
 from fanctl import store as store_module
 from fanctl.hub import Hub
@@ -120,6 +121,17 @@ class Hosted(Case):
         with open(self.store.path) as f:
             self.assertNotIn(PASSWORD, f.read())
         self.assertEqual(stat.S_IMODE(os.stat(self.store.path).st_mode), 0o600)
+
+    def test_page_shows_the_name_and_logo(self):
+        page = self.start()("GET", "/")[1]
+        self.assertIn(json.dumps(brand.NAME, ensure_ascii=False), page)
+        self.assertNotRegex(page, "__[A-Z]+__")
+        self.assertEqual('rel="icon"' in page, bool(brand.LOGO))
+        brand.LOGO, old = '<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>', brand.LOGO
+        self.addCleanup(setattr, brand, "LOGO", old)
+        page = self.start()("GET", "/")[1]
+        self.assertEqual(page.count(brand.LOGO), 2)  # the list and the login
+        self.assertIn('<link rel="icon" href="data:image/svg+xml,%3Csvg', page)
 
     def test_guessing_is_slowed_down(self):
         c = self.start()

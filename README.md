@@ -8,7 +8,8 @@ See and control server fans from any browser on your LAN, phone included. Enter 
 
 *The screenshot shows a simulated server.*
 
-- Every server on one page, with each fan's percentage and RPM, temperatures, limits and power draw.
+- All servers in a list on the left, with the hottest temperature and the fan percentage of each. The overview compares them, and a click shows one in full.
+- Each fan's percentage and RPM, temperatures, limits and power draw.
 - Charts over time, and the machine's real fan curve drawn from its readings.
 - Fixed fan speed and back to automatic, on supported Dell PowerEdge servers.
 - Reads the user name and password of your servers from a password manager, if you want.

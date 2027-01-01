@@ -3,41 +3,56 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Server fans</title>
+<title></title>__ICON__
 <style>
-:root{color-scheme:light;--bg:#f6f6f6;--card:#fff;--ink:#191919;--soft:#666;--line:#e2e2e2;--accent:#1b64be;--bad:#b3261e;--badbg:#fdecea;--warnbg:#fff4d6;
---s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101010;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#333;--accent:#6aabf1;--bad:#ff9d94;--badbg:#3a1714;--warnbg:#3a2f10;
---s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
-h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 6px}p{margin:0}.soft{color:var(--soft);font-size:13px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
-.warn{background:var(--warnbg);border-radius:8px;padding:8px 12px;margin:10px 0}.bad{background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px;font-weight:600}
-[hidden]{display:none!important}
-button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 12px;min-height:38px}
-button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:#fff}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=range]{flex:1 1 180px;padding:0;border:0;accent-color:#257de0}input[type=number]{width:84px}input[type=password],input.t{width:100%}label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:block;color:var(--ink);font-size:16px;margin-top:2px}form,#fields{display:grid;gap:10px}fieldset{border:1px solid var(--line);border-radius:8px;margin:0;padding:8px 12px;min-width:0}legend{font-size:13px;color:var(--soft);padding:0 4px}fieldset label{display:flex;gap:8px;align-items:center;padding:4px 0}input[type=radio]{min-height:0;margin:0}.narrow{max-width:420px;width:100%;margin:6vh auto 0}.quiet{border-color:var(--line)}.away{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
-.hosts{display:grid;gap:12px}.host{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);cursor:pointer}.host[aria-pressed=true]{border:2px solid var(--accent);padding:11px}
-.fans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 16px;margin:10px 0}.fan b{font-size:20px;font-variant-numeric:tabular-nums}.fan span{display:block;font-size:13px;color:var(--soft)}
-.fan .bar{height:6px;border-radius:3px;background:var(--line);margin:3px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
-.mode{font-size:19px;font-weight:650}a{color:var(--accent)}
-#curve svg{max-width:640px}svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--soft);font-size:12px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin-top:4px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.legend i.dot{width:9px;height:9px;border-radius:50%}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--soft);font-weight:500}th:first-child,td:first-child{text-align:left}td.hot{color:var(--bad);font-weight:700}
-#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 10px;font-size:13px;z-index:9;box-shadow:0 3px 12px #0003}#tip i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}h2{font-size:15px;font-weight:650}.soft{color:var(--soft);font-size:13px}a{color:var(--link)}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:7px 14px;min-height:40px}button{cursor:pointer}button:hover{border-color:var(--ink)}
+button.main{background:var(--act);border-color:var(--act);color:var(--onact);font-weight:600}button:disabled,input:disabled{opacity:.4;cursor:not-allowed}.icon{padding:0;width:40px;flex:none;display:grid;place-items:center;border-color:transparent;background:none}.icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}input[type=password],input.t{width:100%;font-size:16px}input[type=number]{width:78px;font-size:16px;font-variant-numeric:tabular-nums}input[type=radio]{min-height:0;margin:0}
+label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:block;color:var(--ink);margin-top:3px}form,#fields{display:grid;gap:12px}fieldset{border:1px solid var(--line);border-radius:var(--r);margin:0;padding:8px 12px}legend{font-size:13px;color:var(--soft);padding:0 4px}fieldset label{display:flex;gap:8px;align-items:center;padding:5px 0}
+.away{position:absolute;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}.narrow{width:min(400px,calc(100% - 24px));margin:10vh auto 0;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bad{background:var(--badbg);color:var(--bad);border-radius:var(--r);padding:10px 14px;font-weight:600}.warn{background:var(--warnbg);border-radius:var(--r);padding:9px 13px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:calc(var(--r) + 4px);background:var(--card);color:var(--ink);padding:18px 20px 20px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}dialog::backdrop{background:#0007}.dialoghead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#sure .row{margin-top:16px}
+#door{min-height:100%;background:var(--band)}#door header{display:flex;gap:10px;align-items:center;padding:10px 18px;background:var(--side);color:var(--sideink);font-size:16px}#door select{background:none;border-color:transparent}#door option{color:#111;background:#fff}#door>.bad{max-width:400px;margin:24px auto 0}#door h2{font-size:20px}
+#app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100%}main{overflow-y:auto;height:100%}
+#drawer{display:flex;flex-direction:column;height:100%;overflow:hidden;background:var(--side);color:var(--sideink);border-right:1px solid var(--sideline)}#drawer button,#drawer select{background:none;border-color:transparent}.logo{display:flex;flex:none}.logo:empty{display:none}.logo svg{width:28px;height:28px}.brand b,#door header b{flex:1}.brand{display:flex;align-items:center;gap:10px;padding:12px 10px 8px 18px;font-size:16px}
+#list{flex:1;overflow-y:auto;padding:4px 10px;display:flex;flex-direction:column;gap:2px}#drawer .entry{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border-radius:var(--r)}#drawer .entry.sub{margin-left:0;padding-left:16px}
+.entry b,.entry small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry small{font-size:12px;color:var(--sidesoft)}.entry b{font-weight:600}.vals{text-align:right;font-variant-numeric:tabular-nums}.vals b.hot{color:var(--sidebad)}
+#drawer .entry:hover{background:var(--sidehover)}#drawer .entry[aria-current]{background:var(--sideon);color:var(--sideonink)}.entry[aria-current] small{color:inherit;opacity:.8}
+.dot{display:block;width:10px;height:10px;border-radius:50%;background:var(--good)}.dot.off,.dot.busy{background:none;border:2px solid var(--sidesoft)}.dot.busy{border-style:dotted}.dot.hot{background:var(--sidebad);border-radius:2px;transform:rotate(45deg)}.home{display:block;width:10px;height:10px;border:2px solid currentColor;border-radius:2px}
+#drawer #addopen{margin:8px 10px;text-align:left;display:flex;gap:10px;align-items:center;border:1px solid var(--sideline)}.plus{font-size:20px;line-height:1;width:12px;text-align:center}.foot{display:flex;gap:6px;padding:8px 10px 12px;border-top:1px solid var(--sideline)}.foot select{flex:1}.foot option{color:#111;background:#fff}
+.folded #app{grid-template-columns:74px minmax(0,1fr)}.folded .brand{padding:12px 17px 8px}.folded .brand b,.folded .brand .logo,.folded #addopen span[data-t],.folded .foot,.folded .entry small{display:none}.folded #fold svg{transform:scaleX(-1)}
+@media(min-width:861px){.folded #drawer .entry,.folded #drawer .entry.sub{display:flex;flex-direction:column;gap:2px;padding:9px 2px;text-align:center}.folded .entry b{font-size:12px;max-width:54px}.folded .vals{text-align:center}.folded #drawer #addopen{justify-content:center}#menu{display:none}}
+#scrim{display:none}#bar{display:flex;align-items:center;gap:10px}#bar .title{flex:1}h1{line-height:1.15}#bar a{white-space:nowrap}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--soft);font-weight:500}th:first-child,td:first-child{text-align:left}td.hot{color:var(--bad);font-weight:700}summary{cursor:pointer;font-weight:650;padding:4px 0}
+svg text{fill:var(--soft);font-size:12px}svg text.strong{fill:var(--ink);font-weight:700}.grid{stroke:var(--line)}.cross{stroke:var(--soft)}.ring{stroke:var(--card)}.plot svg{display:block;max-width:100%;height:auto;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin-top:4px}.legend i,#tip i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.legend i.dotkey{width:9px;height:9px;border-radius:50%}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--edge);border-radius:var(--r);padding:7px 10px;font-size:13px;z-index:30;box-shadow:0 3px 12px #0003}
+.blank{text-align:center;padding:12vh 20px;display:grid;gap:12px;justify-items:center}
+@media(max-width:860px){#app,.folded #app{grid-template-columns:minmax(0,1fr)}#drawer{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:20;transform:translateX(-102%);transition:transform .18s;visibility:hidden}.open #drawer{transform:none;visibility:visible}.open #scrim{display:block;position:fixed;inset:0;background:#0008;z-index:19}#fold{display:none}.brand{padding-top:16px}.folded .brand b,.folded .entry small{display:block}.folded .brand .logo:not(:empty){display:flex}.folded #addopen span[data-t]{display:inline}.folded .foot{display:flex}#bar{flex-wrap:wrap}#bar .title{flex:1 1 60%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* A dark list, a quiet page, and one strip of figures on top */
+:root{color-scheme:light;--r:7px;--bg:#fff;--card:#fff;--ink:#15211f;--soft:#5d6b69;--line:#dfe6e4;--edge:#9fb0ad;--link:#0b6a66;--act:#0b6a66;--onact:#fff;--focus:#0b6a66;--good:#35b779;--bad:#b3261e;--badbg:#fdeae8;--warnbg:#fff3d1;--band:#f1f6f5;
+--side:#12312f;--sideink:#eef6f4;--sidesoft:#9dbbb7;--sideline:#2a4b48;--sidehover:#1b403d;--sideon:#d7f0e8;--sideonink:#0d2a28;--sidebad:#ff8b7f;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111716;--card:#171f1e;--ink:#e9f0ee;--soft:#98a8a5;--line:#2b3634;--edge:#5b6a67;--link:#6fd0c4;--act:#4fb9ac;--onact:#04201d;--focus:#6fd0c4;--bad:#ff9d94;--badbg:#3a1a17;--warnbg:#37300f;--band:#19211f;--side:#0b1514;--sideline:#22302e;--sidehover:#172523;--sideon:#24443f;--sideonink:#eef6f4;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}}
+main{padding:0 0 40px}#bar{padding:14px 28px}h1{font-size:25px;font-weight:700}main>.bad{margin:0 28px 14px}
+.figures{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;background:var(--band);border-block:1px solid var(--line)}.figures>div{padding:18px 20px 18px 28px;border-left:1px solid var(--line)}.figures>div:first-child{border:0}.figures span{display:block;font-size:13px;color:var(--soft)}.figures strong{display:block;font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}.figures .hero strong{font-size:58px}.figures .wordy strong{font-size:24px;line-height:1.3;letter-spacing:0;padding:8px 0 6px}.figures .hot strong{color:var(--bad)}
+.head{height:6px;border-radius:3px;background:var(--line);margin:8px 0 5px;max-width:260px;overflow:hidden}.head i{display:block;height:100%;background:var(--act)}.hot .head i{background:var(--bad)}
+.part{padding:20px 28px;border-bottom:1px solid var(--line)}.part>h2{margin-bottom:10px}.control{display:grid;gap:10px}.control .row{gap:12px}input[type=range]{flex:1 1 200px;padding:0;border:0;min-height:40px;accent-color:var(--act);background:none}#confirm{background:var(--warnbg);border-radius:var(--r);padding:12px 14px}#confirm .row{margin-top:10px}
+.fans{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 32px}.fan{display:grid;grid-template-columns:52px 1fr 42px 78px;gap:10px;align-items:center;font-size:14px;padding:4px 0;font-variant-numeric:tabular-nums}.fan .track{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.fan .track i{display:block;height:100%;background:var(--s1)}.fan b,.fan small{text-align:right}.fan small{color:var(--soft);font-size:13px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:28px}.tools{justify-content:space-between;margin-bottom:12px}#curve{max-width:760px}#pwm{margin-top:8px}
+#overview{padding:0 28px}.hostrow{display:grid;grid-template-columns:minmax(150px,1.3fr) 86px 86px minmax(220px,2.2fr);gap:20px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 10px;background:none}.hostrow:hover{background:var(--band)}.hostrow:first-child{border-top:1px solid var(--line)}.hostrow .t{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.hostrow .t.hot{color:var(--bad)}.hostrow .w{font-variant-numeric:tabular-nums}.hostrow h3{font-size:16px;display:flex;gap:9px;align-items:center}.hostrow .dot.off,.hostrow .dot.busy{border-color:var(--soft)}.hostrow .dot.hot{background:var(--bad)}
+.mini{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.mini span{font-size:12px;color:var(--soft);text-align:center}.mini b{display:block;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}.mini i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--s1) var(--p),var(--line) 0);margin:3px 0}
+@media(max-width:1000px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){#bar{padding:10px 12px}main>.bad{margin:0 16px 12px}h1{font-size:21px}.figures{grid-template-columns:1fr 1fr}.figures>div{padding:12px 16px;border-left:0}.figures .hero{grid-column:1/-1;border-bottom:1px solid var(--line)!important}.figures .hero strong{font-size:52px}.figures strong{font-size:30px}.figures .wordy{grid-column:1/-1;border-top:1px solid var(--line)}.figures .wordy strong{padding:0;font-size:20px}.head{max-width:none}.part{padding:16px}#overview{padding:0 8px}.hostrow{grid-template-columns:minmax(0,1fr) auto auto;gap:8px 14px;padding:12px 8px}.hostrow .mini,.hostrow .none{grid-column:1/-1}}
 </style>
 </head>
 <body data-mode="__MODE__">
-<main>
-<header class="row" style="justify-content:space-between">
- <h1 data-t="title"></h1>
- <div class="row"><select id="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select><button id="logout" class="quiet" data-t="logout" hidden></button></div>
-</header>
-<p class="bad" id="lost" role="alert" hidden></p>
-
-<form class="card narrow" id="setupform" method="post" hidden>
+<div id="door" hidden>
+<header><span class="logo" aria-hidden="true">__LOGO__</span><b data-t="title"></b><select class="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select></header>
+<p class="bad" id="closed" role="alert" hidden></p>
+<form class="narrow" id="setupform" method="post" hidden>
  <h2 data-t="setupTitle"></h2><p class="soft" data-t="setupHelp"></p>
  <label class="f"><span data-t="code"></span><input class="t" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" data-1p-ignore required></label>
  <input class="away" id="newuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
@@ -45,17 +60,56 @@ button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:
  <label class="f"><span data-t="again"></span><input type="password" id="new2" name="new-password-again" autocomplete="new-password" required></label>
  <button class="main" data-t="setup"></button><p id="setuperror" role="alert"></p>
 </form>
-<form class="card narrow" id="loginform" method="post" hidden>
+<form class="narrow" id="loginform" method="post" hidden>
  <h2 data-t="loginTitle"></h2>
  <input class="away" id="loginuser" name="username" value="server-fan-control" autocomplete="username" readonly tabindex="-1" aria-hidden="true">
  <label class="f"><span data-t="loginPassword"></span><input type="password" id="pass" name="password" autocomplete="current-password" required></label>
  <button class="main" data-t="login"></button><p id="loginerror" role="alert"></p>
 </form>
-
-<div id="app" style="display:grid;gap:14px" hidden>
-<section class="card"><h2 data-t="servers"></h2><div class="hosts" id="hosts"></div><p class="soft" id="empty" data-t="empty" hidden></p></section>
-<details class="card" id="adding"><summary data-t="add" style="cursor:pointer;font-weight:600"></summary>
- <form id="addform" method="post" style="max-width:460px;margin-top:10px">
+</div>
+<div id="app" hidden>
+<aside id="drawer">
+ <div class="brand"><span class="logo" aria-hidden="true">__LOGO__</span><b data-t="title"></b><button id="fold" class="icon" data-a="fold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+ <nav id="list" data-a="menu"></nav>
+ <button id="addopen"><span class="plus" aria-hidden="true">+</span><span data-t="add"></span></button>
+ <div class="foot"><select class="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select><button id="logout" data-t="logout" hidden></button></div>
+</aside>
+<div id="scrim"></div>
+<main>
+<header id="bar"><button id="menu" class="icon" data-a="menu" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <div class="title"><h1 id="which"></h1><p id="subtitle" class="soft"></p></div>
+ <a id="console" target="_blank" rel="noreferrer noopener" data-t="console" hidden></a><button id="remove" class="quiet" data-t="remove" hidden></button></header>
+<p class="bad" id="lost" role="alert" hidden></p>
+<p class="bad" id="hot" role="alert" hidden></p>
+<p class="bad" id="error" role="alert" hidden></p>
+<section class="blank" id="empty" hidden><p data-t="empty"></p><button id="addfirst" class="main" data-t="add"></button></section>
+<section id="overview" hidden></section>
+<section class="blank" id="waiting" hidden><h2 id="waitword"></h2><p class="soft" id="waiterror"></p><button id="retry" class="main"></button></section>
+<div id="detail" hidden>
+<section class="figures" id="figures"></section>
+<section class="part control" aria-labelledby="ctl">
+ <h2 id="ctl" data-t="control"></h2>
+ <div id="controls" hidden>
+  <div class="row"><button id="auto" class="main" data-t="toAuto"></button><input type="range" id="range" min="0" max="100" value="30" data-a="percent"><span><input type="number" id="num" min="0" max="100" value="30" data-a="percent"> %</span><button id="fixed" data-t="fixed"></button></div>
+  <p class="soft" id="gate" data-t="gate"></p>
+ </div>
+ <div id="confirm" hidden><p id="ask"></p><div class="row"><button id="yes" class="main"></button><button id="no" data-t="no"></button></div></div>
+ <p id="message" role="status"></p>
+ <p class="warn" id="warnbox"><span data-t="warn"></span> <span id="stopnote"></span></p>
+ <p class="soft" id="reason"></p>
+</section>
+<section class="part"><h2 data-t="each"></h2><div class="fans" id="fanlist"></div><p class="soft" id="pwm"></p></section>
+<section class="part">
+ <div class="row tools"><label class="soft"><span data-t="range"></span> <select id="span"><option value="600" data-t="r10"></option><option value="3600" selected data-t="r60"></option><option value="0" data-t="rAll"></option></select></label><span class="row"><span class="soft" id="when"></span><button id="refresh" data-t="refresh"></button></span></div>
+ <div class="pair"><div><h2 data-t="fans"></h2><p class="soft" data-t="bands"></p><div class="plot" id="fans"></div></div><div><h2 data-t="temps"></h2><p class="soft">&nbsp;</p><div class="plot" id="temps"></div></div></div>
+</section>
+<section class="part"><h2 id="curvetitle"></h2><p class="soft" data-t="curveHelp"></p><div class="plot" id="curve"></div></section>
+<details class="part"><summary data-t="more"></summary><div class="scroll"><table><thead><tr><th data-t="name"></th><th data-t="value"></th><th data-t="unit"></th><th>PWM</th><th data-t="status"></th><th data-t="faultMin"></th><th data-t="warnMin"></th><th data-t="warnMax"></th><th data-t="faultMax"></th></tr></thead><tbody id="rows"></tbody></table></div></details>
+</div>
+</main>
+</div>
+<dialog id="adding"><div class="dialoghead"><h2 data-t="add"></h2><button class="icon" data-close data-a="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<form id="addform" method="post">
   <fieldset id="keepbox" hidden><legend data-t="where"></legend>
    <label><input type="radio" name="keep" value="Manager" checked><span data-t="keepManager"></span></label>
    <label><input type="radio" name="keep" value="Source"><span data-t="keepSource"></span></label>
@@ -71,272 +125,297 @@ button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:
   <button class="main" id="connect" data-t="connect"></button>
   </div><p id="adderror" role="status"></p>
  </form>
-</details>
-<div id="detail" style="display:grid;gap:14px" hidden>
-<div class="row" style="justify-content:space-between"><h2 id="which" style="font-size:17px;margin:0"></h2><div class="row"><a id="console" target="_blank" rel="noreferrer noopener" data-t="console"></a><button id="remove" class="quiet" data-t="remove"></button></div></div>
-<p class="bad" id="hot" role="alert" hidden></p>
-<p class="bad" id="error" role="alert" hidden></p>
-<section class="card" aria-labelledby="ctl">
- <h2 id="ctl" data-t="control"></h2>
- <p class="mode" id="mode"></p>
- <p class="soft" id="reason"></p>
- <div id="controls" hidden>
-  <p class="warn"><span data-t="warn"></span> <span id="stopnote"></span></p>
-  <div class="row">
-   <button id="auto" class="main" data-t="toAuto"></button>
-   <input type="range" id="range" min="0" max="100" value="30" data-a="percent">
-   <input type="number" id="num" min="0" max="100" value="30" data-a="percent">%
-   <button id="fixed" data-t="fixed"></button>
-  </div>
-  <p class="soft" id="gate" style="margin-top:8px" data-t="gate"></p>
- </div>
- <div id="confirm" class="warn" hidden><p id="ask"></p><div class="row" style="margin-top:8px"><button id="yes"></button><button id="no" data-t="no"></button></div></div>
- <p id="message" role="status" style="margin-top:8px"></p>
-</section>
-<div class="row">
- <label><span data-t="range"></span> <select id="span"><option value="600" data-t="r10"></option><option value="3600" selected data-t="r60"></option><option value="0" data-t="rAll"></option></select></label>
- <button id="refresh" data-t="refresh"></button><span class="soft" id="when"></span>
-</div>
-<div class="two">
- <section class="card"><h2 data-t="fans"></h2><div id="fans"></div></section>
- <section class="card"><h2 data-t="temps"></h2><div id="temps"></div></section>
-</div>
-<section class="card"><h2 id="curvetitle"></h2><p class="soft" data-t="curveHelp"></p><div id="curve"></div></section>
-<section class="card"><h2 data-t="sensors"></h2><div class="scroll"><table><thead><tr><th data-t="name"></th><th data-t="value"></th><th data-t="unit"></th><th>PWM</th><th data-t="status"></th><th data-t="faultMin"></th><th data-t="warnMin"></th><th data-t="warnMax"></th><th data-t="faultMax"></th></tr></thead><tbody id="rows"></tbody></table></div></section>
-</div>
-</div>
-</main>
+</dialog>
+<dialog id="sure"><p id="sureask"></p><div class="row"><button id="sureyes" data-t="yesRemove"></button><button data-close data-t="no"></button></div></dialog>
 <div id="tip" hidden></div>
 <script nonce="__NONCE__">
 "use strict";
-const WORDS={"title":["伺服器風扇","Server fans"],
-"console":["打開管理網頁","Open management page"],
-"logout":["登出","Log out"],
-"setupTitle":["設定登入密碼","Set a login password"],
-"setupHelp":["設定碼在服務的紀錄裡。用 Docker 的話，執行 docker compose logs 就看得到。","The setup code is in the log of the service. With Docker, run docker compose logs to see it."],
-"code":["設定碼","Setup code"],
-"newPassword":["新的登入密碼，至少 10 個字","New login password, at least 10 characters"],
-"again":["再輸入一次","Repeat it"],
-"differ":["兩次輸入的密碼不一樣。","The two passwords are different."],
-"setup":["設定並登入","Save and log in"],
-"loginTitle":["登入","Log in"],
-"loginPassword":["登入密碼","Login password"],
-"login":["登入","Log in"],
-"servers":["所有主機","All servers"],
-"empty":["還沒有主機。在下面輸入管理介面的 IP，就會認出機型。","No servers yet. Enter a management IP address below, and the model is recognized."],
-"add":["加一台主機","Add a server"],
-"ip":["管理介面的 IP（iDRAC 等）","Management IP address (such as iDRAC)"],
-"user":["帳號，空白就是 root","User name, root if left empty"],
-"bmcPassword":["密碼","Password"],
-"where":["登入資料放在哪裡","Where the login is kept"],
-"keepManager":["用密碼管理員填入（推薦）","Fill in from a password manager (recommended)"],
-"keepManagerHelp":["1Password、Apple 密碼或瀏覽器內建的都走這裡，會出現哪一個由你的瀏覽器決定。這個服務只記 IP，不存帳號和密碼，重新啟動後要再填一次。如果打開這個網頁時出現過憑證警告，Chrome 內建的密碼管理員不會儲存或填入。","1Password, Apple Passwords and the one built into the browser all work this way, and your browser decides which one appears. This service stores the IP address only, so fill in the user name and password again after it restarts. If this page showed a certificate warning, Chrome's own password manager does not save or fill here."],
-"keepSource":["讓服務自己從密碼管理員讀","Let the service read it from a password manager"],
-"keepSourceHelp":["服務重新啟動後會自己連線。目前直接支援 1Password，其他的可以透過檔案。為了安全，這只能在伺服器的設定檔裡設定，步驟在 README 的「搭配密碼管理員」。","The service then connects by itself after a restart. 1Password is supported directly, and others through files. For safety this can only be set in the settings on the server. The steps are in the README under Password managers."],
-"keepSaved":["加密後存在這個服務裡","Store it in this service, encrypted"],
-"keepSavedHelp":["密碼會用你的登入密碼加密。服務重新啟動後，要有人登入才會再連線。","The password is encrypted with your login password. After the service restarts, it connects again once somebody logs in."],
-"keepNone":["不記住","Don't remember it"],
-"keepNoneHelp":["這個服務只記 IP，也會請密碼管理員略過帳號和密碼。服務重新啟動後要再輸入。","This service stores the IP address only, and password managers are asked to skip the user name and password. Enter them again after the service restarts."],
-"sameName":["所有主機都會存在這個網頁的網址下。如果有幾台的帳號相同，請打成 帳號@IP，例如 root@192.0.2.10，密碼管理員才分得開。","All servers are saved under the address of this page. If several have the same user name, enter it as name@IP, such as root@192.0.2.10, so that a password manager can tell them apart."],
-"connect":["連線","Connect"],
-"connecting":["連線中，可能要十幾秒…","Connecting. This can take a while…"],
-"connected":["已連上。","Connected."],
-"enterPassword":["輸入密碼連線","Enter password"],
-"tryNow":["現在再試一次","Try again now"],
-"from":["密碼來自 {0}","Password from {0}"],
-"fromBoth":["帳號和密碼來自 {0}","User name and password from {0}"],
-"file":["檔案","a file"],
-"remove":["從清單移除","Remove from the list"],
-"removeAsk":["要把 {0} 從清單移除嗎？存過的密碼也會刪除。","Remove {0} from the list? A saved password is deleted too."],
-"waiting":["還沒連線","Not connected"],
-"details":["{0} 的詳細資料","Details of {0}"],
-"control":["風扇控制","Fan control"],
-"warn":["固定轉速不會跟著溫度變化。設太低時，伺服器可能過熱。","A fixed speed does not follow the temperature. If it is too low, the server can overheat."],
-"auto":["自動","Automatic"],
-"toAuto":["恢復自動","Automatic"],
-"fixed":["固定轉速","Fixed speed"],
-"percent":["固定轉速百分比","Fixed speed in percent"],
-"gate":["先按一次「恢復自動」，確認這台機器回得去自動，才能固定轉速。","Press Automatic once first. A fixed speed is allowed only after this machine has shown that it goes back to automatic."],
-"yes":["確定固定","Yes, fix it"],
-"yesRemove":["確定移除","Yes, remove it"],
-"no":["取消","Cancel"],
-"range":["顯示範圍","Range"],
-"r10":["最近 10 分鐘","Last 10 minutes"],
-"r60":["最近 1 小時","Last hour"],
-"rAll":["全部","All"],
-"refresh":["立刻更新","Refresh now"],
-"fans":["風扇轉速（RPM）","Fan speed (RPM)"],
-"temps":["溫度（°C）","Temperature (°C)"],
-"curveCpu":["最熱的 CPU，溫度對平均轉速","Hottest CPU: temperature against average fan speed"],
-"curveAny":["最熱的感測器，溫度對平均轉速","Hottest sensor: temperature against average fan speed"],
-"curveHelp":["每個點是一次讀數。點越多，越看得出這台機器實際的風扇曲線。","Each dot is one reading. With more dots, the real fan curve of this machine shows."],
-"sensors":["感測器","Sensors"],
-"name":["名稱","Name"],
-"value":["讀數","Reading"],
-"unit":["單位","Unit"],
-"status":["狀態","Status"],
-"faultMin":["故障下限","Fault min"],
-"warnMin":["警告下限","Warning min"],
-"warnMax":["警告上限","Warning max"],
-"faultMax":["故障上限","Fault max"],
-"two":["累積兩筆讀數後會畫出來。","Drawn after two readings."],
-"fixedAt":["固定在 {0}%","Fixed at {0}%"],
-"max":["最高","Highest"],
-"mean":["平均","Average"],
-"min":["最低","Lowest"],
-"none":["還沒有讀數。","No readings yet."],
-"before":["啟動前就有的設定","Setting from before the start"],
-"noModel":["讀不到型號","unknown model"],
-"readOnly":["只顯示數據","Read-only"],
-"unknownMode":["還不知道是自動還是固定","Automatic or fixed is not known yet"],
-"hottest":["最高溫 {0} {1}°C","Hottest: {0} {1}°C"],
-"readFailed":["讀取失敗：{0}","Reading failed: {0}"],
-"pwm":["百分比是伺服器回報的 PWM 值，{0} 更新","Percentages are PWM values reported by the server, updated at {0}"],
-"noPwm":["讀不到百分比：{0}","No percentages: {0}"],
-"readingPwm":["正在讀百分比…","Reading percentages…"],
-"hotAuto":["{0} 已經到警告溫度。請立刻按「恢復自動」。","{0} reached the warning temperature. Press Automatic now."],
-"hotCheck":["{0} 已經到警告溫度。請檢查散熱。","{0} reached the warning temperature. Check the cooling."],
-"unknownHelp":["伺服器不會回報目前的模式，別的工具可能已經鎖定轉速。","The server does not report its current mode, and another tool may have fixed the speed."],
-"updated":["{0} 更新，每 {1} 秒一次","Updated at {0}, every {1} seconds"],
-"first":["等第一次讀數…","Waiting for the first reading…"],
-"lost":["連不上這個工具，這一頁暫時不會更新。","This tool can't be reached, so the page is not updating."],
-"failed":["失敗了，請再試一次。","That failed. Try again."],
-"goingAuto":["正在恢復自動…","Going back to automatic…"],
-"goingFixed":["正在固定到 {0}%…","Setting {0}%…"],
-"refreshing":["正在更新…","Refreshing…"],
-"whole":["請輸入 0 到 100 的整數。","Enter a whole number from 0 to 100."],
-"askFixed":["要把 {0} 的全部風扇固定在 {1}% 嗎？","Fix all fans of {0} at {1}%?"],
-"low":["這個轉速很低，請盯著溫度。","That is slow, so watch the temperature."]};
+const WORDS={"title":__NAME__,
+"console":["打開管理網頁", "Open management page"],
+"logout":["登出", "Log out"],
+"setupTitle":["設定登入密碼", "Set a login password"],
+"setupHelp":["設定碼在服務的紀錄裡。用 Docker 的話，執行 docker compose logs 就看得到。", "The setup code is in the log of the service. With Docker, run docker compose logs to see it."],
+"code":["設定碼", "Setup code"],
+"newPassword":["新的登入密碼，至少 10 個字", "New login password, at least 10 characters"],
+"again":["再輸入一次", "Repeat it"],
+"differ":["兩次輸入的密碼不一樣。", "The two passwords are different."],
+"setup":["設定並登入", "Save and log in"],
+"loginTitle":["登入", "Log in"],
+"loginPassword":["登入密碼", "Login password"],
+"login":["登入", "Log in"],
+"empty":["還沒有主機。輸入管理介面的 IP，就會認出機型。", "No servers yet. Enter a management IP address, and the model is recognized."],
+"add":["加一台主機", "Add a server"],
+"ip":["管理介面的 IP（iDRAC 等）", "Management IP address (such as iDRAC)"],
+"user":["帳號，空白就是 root", "User name, root if left empty"],
+"bmcPassword":["密碼", "Password"],
+"where":["登入資料放在哪裡", "Where the login is kept"],
+"keepManager":["用密碼管理員填入（推薦）", "Fill in from a password manager (recommended)"],
+"keepManagerHelp":["1Password、Apple 密碼或瀏覽器內建的都走這裡，會出現哪一個由你的瀏覽器決定。這個服務只記 IP，不存帳號和密碼，重新啟動後要再填一次。如果打開這個網頁時出現過憑證警告，Chrome 內建的密碼管理員不會儲存或填入。", "1Password, Apple Passwords and the one built into the browser all work this way, and your browser decides which one appears. This service stores the IP address only, so fill in the user name and password again after it restarts. If this page showed a certificate warning, Chrome's own password manager does not save or fill here."],
+"keepSource":["讓服務自己從密碼管理員讀", "Let the service read it from a password manager"],
+"keepSourceHelp":["服務重新啟動後會自己連線。目前直接支援 1Password，其他的可以透過檔案。為了安全，這只能在伺服器的設定檔裡設定，步驟在 README 的「搭配密碼管理員」。", "The service then connects by itself after a restart. 1Password is supported directly, and others through files. For safety this can only be set in the settings on the server. The steps are in the README under Password managers."],
+"keepSaved":["加密後存在這個服務裡", "Store it in this service, encrypted"],
+"keepSavedHelp":["密碼會用你的登入密碼加密。服務重新啟動後，要有人登入才會再連線。", "The password is encrypted with your login password. After the service restarts, it connects again once somebody logs in."],
+"keepNone":["不記住", "Don't remember it"],
+"keepNoneHelp":["這個服務只記 IP，也會請密碼管理員略過帳號和密碼。服務重新啟動後要再輸入。", "This service stores the IP address only, and password managers are asked to skip the user name and password. Enter them again after the service restarts."],
+"sameName":["所有主機都會存在這個網頁的網址下。如果有幾台的帳號相同，請打成 帳號@IP，例如 root@192.0.2.10，密碼管理員才分得開。", "All servers are saved under the address of this page. If several have the same user name, enter it as name@IP, such as root@192.0.2.10, so that a password manager can tell them apart."],
+"connect":["連線", "Connect"],
+"connecting":["連線中，可能要十幾秒…", "Connecting. This can take a while…"],
+"enterPassword":["輸入密碼連線", "Enter password"],
+"tryNow":["現在再試一次", "Try again now"],
+"from":["密碼來自 {0}", "Password from {0}"],
+"fromBoth":["帳號和密碼來自 {0}", "User name and password from {0}"],
+"file":["檔案", "a file"],
+"remove":["從清單移除", "Remove from the list"],
+"removeAsk":["要把 {0} 從清單移除嗎？存過的密碼也會刪除。", "Remove {0} from the list? A saved password is deleted too."],
+"waiting":["還沒連線", "Not connected"],
+"control":["風扇控制", "Fan control"],
+"warn":["固定轉速不會跟著溫度變化。設太低時，伺服器可能過熱。", "A fixed speed does not follow the temperature. If it is too low, the server can overheat."],
+"auto":["自動", "Automatic"],
+"toAuto":["恢復自動", "Automatic"],
+"fixed":["固定轉速", "Fixed speed"],
+"percent":["固定轉速百分比", "Fixed speed in percent"],
+"gate":["先按一次「恢復自動」，確認這台機器回得去自動，才能固定轉速。", "Press Automatic once first. A fixed speed is allowed only after this machine has shown that it goes back to automatic."],
+"yes":["確定固定", "Yes, fix it"],
+"yesRemove":["確定移除", "Yes, remove it"],
+"no":["取消", "Cancel"],
+"range":["顯示範圍", "Range"],
+"r10":["最近 10 分鐘", "Last 10 minutes"],
+"r60":["最近 1 小時", "Last hour"],
+"rAll":["全部", "All"],
+"refresh":["立刻更新", "Refresh now"],
+"fans":["風扇轉速（RPM）", "Fan speed (RPM)"],
+"temps":["溫度（°C）", "Temperature (°C)"],
+"curveCpu":["最熱的 CPU，溫度對平均轉速", "Hottest CPU: temperature against average fan speed"],
+"curveAny":["最熱的感測器，溫度對平均轉速", "Hottest sensor: temperature against average fan speed"],
+"curveHelp":["每個點是一次讀數。點越多，越看得出這台機器實際的風扇曲線。", "Each dot is one reading. With more dots, the real fan curve of this machine shows."],
+"name":["名稱", "Name"],
+"value":["讀數", "Reading"],
+"unit":["單位", "Unit"],
+"status":["狀態", "Status"],
+"faultMin":["故障下限", "Fault min"],
+"warnMin":["警告下限", "Warning min"],
+"warnMax":["警告上限", "Warning max"],
+"faultMax":["故障上限", "Fault max"],
+"two":["累積兩筆讀數後會畫出來。", "Drawn after two readings."],
+"fixedAt":["固定在 {0}%", "Fixed at {0}%"],
+"none":["還沒有讀數。", "No readings yet."],
+"before":["啟動前就有的設定", "Setting from before the start"],
+"noModel":["讀不到型號", "unknown model"],
+"readOnly":["只顯示數據", "Read-only"],
+"unknownMode":["還不知道是自動還是固定", "Automatic or fixed is not known yet"],
+"readFailed":["讀取失敗：{0}", "Reading failed: {0}"],
+"pwm":["百分比是伺服器回報的 PWM 值，{0} 更新", "Percentages are PWM values reported by the server, updated at {0}"],
+"noPwm":["讀不到百分比：{0}", "No percentages: {0}"],
+"readingPwm":["正在讀百分比…", "Reading percentages…"],
+"hotAuto":["{0} 已經到警告溫度。請立刻按「恢復自動」。", "{0} reached the warning temperature. Press Automatic now."],
+"hotCheck":["{0} 已經到警告溫度。請檢查散熱。", "{0} reached the warning temperature. Check the cooling."],
+"unknownHelp":["伺服器不會回報目前的模式，別的工具可能已經鎖定轉速。", "The server does not report its current mode, and another tool may have fixed the speed."],
+"updated":["{0} 更新，每 {1} 秒一次", "Updated at {0}, every {1} seconds"],
+"first":["等第一次讀數…", "Waiting for the first reading…"],
+"lost":["連不上這個工具，這一頁暫時不會更新。", "This tool can't be reached, so the page is not updating."],
+"failed":["失敗了，請再試一次。", "That failed. Try again."],
+"goingAuto":["正在恢復自動…", "Going back to automatic…"],
+"goingFixed":["正在固定到 {0}%…", "Setting {0}%…"],
+"refreshing":["正在更新…", "Refreshing…"],
+"whole":["請輸入 0 到 100 的整數。", "Enter a whole number from 0 to 100."],
+"askFixed":["要把 {0} 的全部風扇固定在 {1}% 嗎？", "Fix all fans of {0} at {1}%?"],
+"low":["這個轉速很低，請盯著溫度。", "That is slow, so watch the temperature."],
+"overview":["總覽", "Overview"],
+"count":["{0} 台主機，{1} 台連線中", "Servers: {0}, connected: {1}"],
+"offline":["連不上", "Offline"],
+"readBad":["讀取失敗", "Reading failed"],
+"refusedTag":["登入被拒絕", "Sign-in refused"],
+"power":["耗電", "Power"],
+"hottestShort":["最高溫", "Hottest"],
+"fanShort":["風扇", "Fans"],
+"modeShort":["模式", "Mode"],
+"limit":["{0}，警告溫度 {1}°C", "{0}, warning at {1}°C"],
+"menu":["主機列表", "Server list"],
+"fold":["收合列表", "Collapse the list"],
+"unfold":["展開列表", "Expand the list"],
+"close":["關閉", "Close"],
+"each":["每顆風扇", "Each fan"],
+"same":["{0} 顆風扇都在 {1}%", "All {0} fans at {1}%"],
+"spread":["{0} 顆風扇在 {1}% 到 {2}%", "{0} fans at {1}% to {2}%"],
+"avgFan":["平均", "Average"],
+"more":["全部感測器", "All sensors"],
+"noValue":["讀不到", "No reading"],
+"bands":["線是平均，色帶是最慢到最快的風扇。", "The line is the average. The band runs from the slowest to the fastest fan."]};
+const Design={
+  server(s,b){
+    const missing=msg(s.rows.length?"noValue":"none");
+    const t=b.top,lim=t&&t.warn_max,cell=(c,label,value,under,bar)=>{const d=h("div",null,c,h("span",label),h("strong",value));if(bar!=null){const k=h("div",null,"head",h("i"));k.firstChild.style.width=bar+"%";d.append(k)}if(under)d.append(h("span",under));return d};
+    $("figures").replaceChildren(
+      cell("hero"+(b.state==="hot"?" hot":""),msg("hottestShort"),t?t.value+"°C":"–",t?(lim!=null?msg("limit",t.name,lim):t.name):msg("none"),t&&lim?Math.min(100,t.value/lim*100):null),
+      cell("",msg("fanShort"),b.fan==null?"–":b.fan+"%",b.fan==null?missing:b.lo===b.hi?msg("same",b.p.length,b.lo):msg("spread",b.p.length,b.lo,b.hi)),
+      cell("",msg("power"),b.watts==null?"–":b.watts+" W",b.watts==null?missing:""),
+      cell("wordy",msg("modeShort"),modeText(s),""));
+    $("warnbox").hidden=!s.can_control;
+    $("fanlist").replaceChildren(...b.fans.map(r=>{const k=h("i");k.style.width=(r.percent||0)+"%";return h("div",null,"fan",h("span",r.name),h("span",null,"track",k),h("b",r.percent==null?"–":r.percent+"%"),h("small",num(r.value)+" RPM"))}))},
+  charts(pts){
+    fanPlot($("fans"),pts,"var(--s1)",{});
+    const ns=names("temp"),col=i=>`var(--s${i+1})`,pick=ns.slice().sort((a,b)=>/^CPU/i.test(b)-/^CPU/i.test(a)).slice(0,4);
+    plot($("temps"),pts,pick.map((n,i)=>({name:n,color:col(i),get:p=>p.v[n]})),{unit:"°C"});
+    curvePlot($("curve"),pts,{auto:[msg("auto"),"var(--s1)"],fixed:[msg("fixed"),"var(--s2)"],unknown:[msg("before"),"var(--s3)"]})},
+  overview(box,all){
+    box.replaceChildren(...all.map(s=>{const b=brief(s),live=b.state==="ok"||b.state==="hot",e=h("button",null,"hostrow",h("div",null,"",h("h3",null,"",mark(b),short(s)),h("p",(s.model?s.ip+" · ":"")+b.word,"soft")));e.type="button";e.onclick=()=>{choose(s.id);render();pull()};
+      e.append(h("div",null,"",h("span",live&&b.top?b.top.value+"°":"–","t"+(b.state==="hot"?" hot":"")),h("span",live&&b.top?" "+b.top.name:"","soft")),h("div",live&&b.watts!=null?b.watts+" W":"–","w"));
+      e.append(live&&b.fans.length?h("div",null,"mini",...b.fans.map(f=>{const i=h("i");i.style.setProperty("--p",(f.percent||0)+"%");return h("span",null,"",h("b",f.percent==null?"–":f.percent+"%"),i,num(f.value))})):h("p",s.error||b.word,"soft none"));return e}))}};
 const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",server=document.body.dataset.mode==="server";
-let key=new URLSearchParams(location.search).get("k")||"",hist=[],next=0,all=null,st=null,busy=false,note="",host=null,turn=0,seeded=null,timer=0;
+let key=new URLSearchParams(location.search).get("k")||"",hist=[],next=0,all=null,st=null,busy=false,note="",host=null,turn=0,seeded=null,timer=0,picked=false; // host null is the overview
 let lang=(()=>{try{const v=localStorage.getItem("fanctl-lang");if(v==="zh"||v==="en")return v}catch(e){}return navigator.language.toLowerCase().startsWith("zh")?"zh":"en"})();
 const msg=(k,...a)=>WORDS[k][lang==="zh"?0:1].replace(/\{(\d)\}/g,(_,i)=>a[i]);
-const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
-const h=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const h=(n,t,c,...kids)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;e.append(...kids);return e};
 const show=(id,t)=>{$(id).textContent=t||"";$(id).hidden=!t};
 const clock=(t,s)=>new Date(t*1000).toLocaleTimeString(lang==="zh"?"zh-TW":"en",{hour12:false,hour:"2-digit",minute:"2-digit",...(s?{second:"2-digit"}:{})});
-const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,num=v=>v==null?"–":v.toLocaleString();
+
+/* ---- what one server says, in short ---- */
+function brief(s){
+  const temps=s.rows.filter(r=>r.kind==="temp"),fans=s.rows.filter(r=>r.kind==="fan"),p=fans.map(r=>r.percent).filter(v=>v!=null);
+  const hot=temps.length?temps.reduce((a,c)=>((c.warn_max??999)-c.value)<((a.warn_max??999)-a.value)||(c.warn_max==null&&c.value>a.value)?c:a):null;
+  const top=temps.length?temps.reduce((a,c)=>c.value>a.value?c:a):null,w=s.rows.find(r=>r.unit==="W");
+  const bad=s.hot&&s.hot.length>0,state=!s.connected?(s.busy?"busy":"off"):s.rejected||s.error?"off":bad?"hot":"ok";
+  const word=!s.connected?(s.busy?msg("connecting"):s.error?msg("offline"):msg("waiting")):s.rejected?msg("refusedTag"):s.error?msg("readBad"):modeText(s);
+  return{temps,fans,p,top:top||hot,watts:w?w.value:null,fan:p.length?Math.round(avg(p)):null,lo:p.length?Math.min(...p):null,hi:p.length?Math.max(...p):null,state,word}}
+const short=s=>s.connected||s.model?(s.model||msg("noModel")).replace(/^PowerEdge /,""):s.ip;
+const modeText=s=>!s.can_control?msg("readOnly"):s.mode==="auto"?msg("auto"):s.mode==="fixed"?msg("fixedAt",s.percent):msg("unknownMode");
+const mark=b=>{const e=h("i",null,"dot "+b.state);e.setAttribute("aria-hidden","true");return e};
+
+/* ---- charts ---- */
 function ticks(lo,hi,n){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=raw),o=[];for(let v=Math.floor(lo/s)*s;v<hi+s*.999;v+=s)o.push(+v.toFixed(6));return o}
 function thin(a,n){if(a.length<=n)return a;const s=(a.length-1)/(n-1);return Array.from({length:n},(_,i)=>a[Math.round(i*s)])}
 function tip(ev,head,items){const t=$("tip");t.replaceChildren(h("div",head,"soft"));for(const[c,v,n]of items){const d=h("div"),i=h("i");i.style.background=c;d.append(i,h("strong",v),document.createTextNode(" "+n));t.append(d)}
   t.hidden=false;const b=t.getBoundingClientRect();t.style.left=Math.max(4,Math.min(ev.clientX+14,innerWidth-b.width-6))+"px";t.style.top=Math.max(4,Math.min(ev.clientY+14,innerHeight-b.height-6))+"px"}
-const W=500,H=230,L=46,R=10,T=10,B=26;
-function frame(box,x0,x1,ys,xt,label){
-  const lo=ys[0],hi=ys[ys.length-1],s=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":label});
+function frame(box,x0,x1,ys,xt,label,H=210,R=12){
+  const W=Math.max(280,box.clientWidth),L=46,T=10,B=26,lo=ys[0],hi=ys[ys.length-1],s=el("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:"img","aria-label":label});
   const X=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R),Y=v=>H-B-(v-lo)/((hi-lo)||1)*(H-T-B);
-  for(const v of ys){s.append(el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"}),el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},v.toLocaleString()))}
-  for(const[v,t]of xt)s.append(el("text",{x:X(v),y:H-8,"text-anchor":X(v)<L+20?"start":X(v)>W-R-24?"end":"middle"},t));
-  box.replaceChildren(s);return{s,X,Y}}
-function legend(box,items,dot){const d=h("div",null,"legend");for(const[c,n]of items){const x=h("span"),i=h("i",null,dot?"dot":"");i.style.background=c;x.append(i,document.createTextNode(n));d.append(x)}box.append(d)}
-function lines(id,pts,series,unit,zero){
-  const box=$(id);pts=thin(pts,400);const all=pts.flatMap(p=>series.map(s=>s.get(p)).filter(v=>v!=null));
-  if(pts.length<2||!all.length){box.replaceChildren(h("p",msg("two"),"soft"));return}
-  const x0=pts[0].t,x1=pts[pts.length-1].t,ys=ticks(zero?0:Math.min(...all),Math.max(...all),4);
-  const g=frame(box,x0,x1,ys,[0,.5,1].map(f=>[x0+(x1-x0)*f,clock(x0+(x1-x0)*f,x1-x0<300)]),series.map(s=>s.name).join(", "));
+  for(const v of ys)s.append(el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:"grid"}),el("text",{x:L-7,y:Y(v)+4,"text-anchor":"end"},v.toLocaleString()));
+  for(const[v,t]of xt)s.append(el("text",{x:X(v),y:H-8,"text-anchor":X(v)<L+24?"start":X(v)>W-R-28?"end":"middle"},t));
+  box.replaceChildren(s);return{s,X,Y,W,H,L,R,T,B}}
+function legend(box,items,dot){const d=h("div",null,"legend");for(const[c,n]of items){const x=h("span"),i=h("i",null,dot?"dotkey":"");i.style.background=c;x.append(i,document.createTextNode(n));d.append(x)}box.append(d)}
+/* series: [{name,color,width,get}], band: {lo,hi,color} */
+function plot(box,pts,series,o){
+  pts=thin(pts,360);const vals=pts.flatMap(p=>[...series.map(s=>s.get(p)),...(o.band?[o.band.lo(p),o.band.hi(p)]:[])]).filter(v=>v!=null);
+  if(pts.length<2||!vals.length){box.replaceChildren(h("p",msg("two"),"soft"));return}
+  const x0=pts[0].t,x1=pts[pts.length-1].t,ys=ticks(o.zero?0:Math.min(...vals),Math.max(...vals),o.n||4);
+  const g=frame(box,x0,x1,ys,[0,.5,1].map(f=>[x0+(x1-x0)*f,clock(x0+(x1-x0)*f,x1-x0<300)]),series.map(s=>s.name).join(", "),o.H,o.ends?96:12);
+  if(o.band){const a=pts.filter(p=>o.band.lo(p)!=null);g.s.append(el("path",{d:"M"+a.map(p=>g.X(p.t).toFixed(1)+" "+g.Y(o.band.hi(p)).toFixed(1)).join("L")+"L"+a.slice().reverse().map(p=>g.X(p.t).toFixed(1)+" "+g.Y(o.band.lo(p)).toFixed(1)).join("L")+"Z",fill:o.band.color,opacity:.2}))}
   for(const s of series){let d="",on=false;for(const p of pts){const v=s.get(p);if(v==null){on=false;continue}d+=(on?"L":"M")+g.X(p.t).toFixed(1)+" "+g.Y(v).toFixed(1);on=true}
-    g.s.append(el("path",{d,fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round"}))}
-  const c=el("line",{y1:T,y2:H-B,stroke:"var(--soft)",visibility:"hidden"});g.s.append(c);
-  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),t=x0+((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(x1-x0);
-    const p=pts.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a);c.setAttribute("x1",g.X(p.t));c.setAttribute("x2",g.X(p.t));c.setAttribute("visibility","visible");
-    tip(e,clock(p.t,true)+(p.mode==="fixed"?" · "+msg("fixedAt",p.percent):""),series.filter(s=>s.get(p)!=null).map(s=>[s.color,Math.round(s.get(p)).toLocaleString()+" "+unit,s.name]))};
+    g.s.append(el("path",{d,fill:"none",stroke:s.color,"stroke-width":s.width||2,"stroke-linejoin":"round"}))}
+  if(o.ends){const last=pts[pts.length-1],e=series.map(s=>({s,y:g.Y(s.get(last)??ys[0])})).sort((a,b)=>a.y-b.y);e.forEach((q,i)=>{if(i&&q.y<e[i-1].y+15)q.y=e[i-1].y+15});const spill=Math.max(0,(e.at(-1)?.y??0)-(g.H-g.B));e.forEach(q=>{g.s.append(el("text",{x:g.W-g.R+8,y:Math.max(12,q.y-spill+4),class:q.s.width>2?"strong":""},q.s.name))})}
+  const c=el("line",{y1:g.T,y2:g.H-g.B,class:"cross",visibility:"hidden"});g.s.append(c);
+  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),t=x0+((e.clientX-b.left)/b.width*g.W-g.L)/(g.W-g.L-g.R)*(x1-x0),p=pts.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a);
+    c.setAttribute("x1",g.X(p.t));c.setAttribute("x2",g.X(p.t));c.setAttribute("visibility","visible");
+    tip(e,clock(p.t,true)+(p.mode==="fixed"?" · "+msg("fixedAt",p.percent):""),(o.tips?o.tips(p):series.filter(s=>s.get(p)!=null).map(s=>[s.color,num(Math.round(s.get(p)))+" "+o.unit,s.name])))};
   g.s.onpointerleave=()=>{c.setAttribute("visibility","hidden");$("tip").hidden=true};
-  legend(box,series.map(s=>[s.color,s.name]))}
-function draw(){
-  if(!st)return;const span=+$("span").value,last=hist.length?hist[hist.length-1].t:0,pts=hist.filter(p=>!span||p.t>=last-span);
-  const names=k=>st.rows.filter(r=>r.kind===k).map(r=>r.name),fans=names("fan"),temps=names("temp"),col=i=>`var(--s${i+1})`;
-  const each=ns=>ns.map((n,i)=>({name:n,color:col(i),get:p=>p.v[n]}));
-  const group=ns=>[[msg("max"),a=>Math.max(...a)],[msg("mean"),avg],[msg("min"),a=>Math.min(...a)]].map(([n,f],i)=>({name:n,color:col(i),get:p=>{const a=ns.map(x=>p.v[x]).filter(v=>v!=null);return a.length?f(a):null}}));
-  lines("fans",pts,fans.length>8?group(fans):each(fans),"RPM",true);lines("temps",pts,temps.length>8?group(temps):each(temps),"°C",false);
-  const cpu=temps.filter(n=>/^CPU/i.test(n)),use=cpu.length?cpu:temps,what=msg(cpu.length?"curveCpu":"curveAny");$("curvetitle").textContent=what;
-  const dots=thin(pts.map(p=>{const t=use.map(n=>p.v[n]).filter(v=>v!=null),f=fans.map(n=>p.v[n]).filter(v=>v!=null);return t.length&&f.length?{x:Math.max(...t),y:avg(f),p}:null}).filter(Boolean),800),box=$("curve");
+  if(!o.ends&&series.length>1)legend(box,series.map(s=>[s.color,s.name]))}
+const names=k=>st.rows.filter(r=>r.kind===k).map(r=>r.name),got=(p,ns)=>ns.map(n=>p.v[n]).filter(v=>v!=null);
+function window_(){const span=+$("span").value,last=hist.length?hist[hist.length-1].t:0;return hist.filter(p=>!span||p.t>=last-span)}
+function fanPlot(box,pts,color,o){const ns=names("fan"),f=g=>p=>{const a=got(p,ns);return a.length?g(a):null};
+  plot(box,pts,[{name:msg("avgFan"),color,width:2.5,get:f(avg)}],{zero:true,unit:"RPM",band:{lo:f(a=>Math.min(...a)),hi:f(a=>Math.max(...a)),color},tips:p=>ns.filter(n=>p.v[n]!=null).map(n=>[color,num(p.v[n])+" RPM",n]),...o})}
+function curvePlot(box,pts,kinds,o={}){
+  const temps=names("temp"),fans=names("fan"),cpu=temps.filter(n=>/^CPU/i.test(n)),use=cpu.length?cpu:temps,what=msg(cpu.length?"curveCpu":"curveAny");$("curvetitle").textContent=what;
+  const dots=thin(pts.map(p=>{const t=got(p,use),f=got(p,fans);return t.length&&f.length?{x:Math.max(...t),y:avg(f),p}:null}).filter(Boolean),700);
   if(!dots.length){box.replaceChildren(h("p",msg("none"),"soft"));return}
-  const xt=ticks(Math.min(...dots.map(d=>d.x))-1,Math.max(...dots.map(d=>d.x))+1,5),ys=ticks(0,Math.max(...dots.map(d=>d.y)),4),g=frame(box,xt[0],xt[xt.length-1],ys,xt.map(v=>[v,v+"°C"]),what);
-  const kinds={auto:[msg("auto"),"var(--s1)"],fixed:[msg("fixed"),"var(--s2)"],unknown:[msg("before"),"var(--s3)"]};
-  for(const d of dots)g.s.append(el("circle",{cx:g.X(d.x),cy:g.Y(d.y),r:4,fill:kinds[d.p.mode][1],stroke:"var(--card)","stroke-width":1}));
-  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),k=W/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,q=dots.map(d=>[Math.hypot(g.X(d.x)-x,g.Y(d.y)-y),d]).reduce((a,c)=>c[0]<a[0]?c:a);
-    if(q[0]>24){$("tip").hidden=true;return}const d=q[1];tip(e,clock(d.p.t,true),[[kinds[d.p.mode][1],Math.round(d.y).toLocaleString()+" RPM",`${d.x}°C · ${kinds[d.p.mode][0]}`]])};
+  const xt=ticks(Math.min(...dots.map(d=>d.x))-1,Math.max(...dots.map(d=>d.x))+1,5),ys=ticks(0,Math.max(...dots.map(d=>d.y)),4),g=frame(box,xt[0],xt[xt.length-1],ys,xt.map(v=>[v,v+"°C"]),what,o.H);
+  for(const d of dots)g.s.append(el("circle",{cx:g.X(d.x),cy:g.Y(d.y),r:4,fill:kinds[d.p.mode][1],class:"ring"}));
+  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),k=g.W/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,q=dots.map(d=>[Math.hypot(g.X(d.x)-x,g.Y(d.y)-y),d]).reduce((a,c)=>c[0]<a[0]?c:a);
+    if(q[0]>24){$("tip").hidden=true;return}const d=q[1];tip(e,clock(d.p.t,true),[[kinds[d.p.mode][1],num(Math.round(d.y))+" RPM",`${d.x}°C · ${kinds[d.p.mode][0]}`]])};
   g.s.onpointerleave=()=>{$("tip").hidden=true};
   legend(box,Object.keys(kinds).filter(k=>dots.some(d=>d.p.mode===k)).map(k=>[kinds[k][1],kinds[k][0]]),true)}
 
+/* ---- talking to the service ---- */
 async function api(path,body){
   const post=body!==undefined,r=await fetch(path,{method:post?"POST":"GET",headers:{"X-Fan-Key":key,"X-Fan-Lang":lang,...(post?{"Content-Type":"application/json"}:{})},body:post?JSON.stringify(body):undefined});
   const j=await r.json();if(!r.ok){const e=new Error(j.error||msg("failed"));e.status=r.status;throw e}return j}
 const say=e=>e instanceof TypeError?msg("lost"):e.message;
-function words(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";document.title=msg("title");$("lang").value=lang;
-  for(const e of document.querySelectorAll("[data-t]"))e.textContent=msg(e.dataset.t);for(const e of document.querySelectorAll("[data-a]"))e.setAttribute("aria-label",msg(e.dataset.a))}
-const label=s=>s.connected?`${s.vendor} ${s.model||msg("noModel")} (${s.ip})`:s.ip;
-const modeText=s=>!s.can_control?msg("readOnly"):s.mode==="auto"?msg("auto"):s.mode==="fixed"?msg("fixedAt",s.percent):msg("unknownMode");
+function words(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";document.title=msg("title");for(const e of document.querySelectorAll(".lang"))e.value=lang;
+  for(const e of document.querySelectorAll("[data-t]"))e.textContent=msg(e.dataset.t);for(const e of document.querySelectorAll("[data-a]")){e.setAttribute("aria-label",msg(e.dataset.a));if(e.tagName==="BUTTON")e.title=msg(e.dataset.a)}}
 function ask(text,yes,go){$("ask").textContent=text;$("yes").textContent=yes;$("confirm").hidden=false;$("yes").onclick=()=>{$("confirm").hidden=true;go()};$("yes").focus()}
-function choose(id){host=id;hist=[];next=0;note="";st=null;$("confirm").hidden=true}
-function fix(s){if(s.busy)return;if(s.source)return api("/api/refresh",{host:s.id}).then(pull,()=>{});
-  $("adding").open=true;$("ip").value=s.ip;$("user").value=s.user;keep(s.saved?"Saved":"Manager");$("bmc").focus()}
+function choose(id){picked=true;host=id;hist=[];next=0;note="";st=null;$("confirm").hidden=true;drawer(false)}
+function drawer(open){document.body.classList.toggle("open",open);$("menu").setAttribute("aria-expanded",open)}
+function fold(v){document.body.classList.toggle("folded",v);$("fold").dataset.a=v?"unfold":"fold";$("fold").setAttribute("aria-label",msg($("fold").dataset.a));$("fold").title=msg($("fold").dataset.a);try{localStorage.setItem("fanctl-fold",v?"1":"")}catch(e){}}
+function openAdd(s){$("adderror").textContent="";if(s){$("ip").value=s.ip;$("user").value=s.user;keep(s.saved?"Saved":"Manager")}$("adding").showModal();$(s?"bmc":"ip").focus()}
+function fix(s){if(s.busy)return;if(s.source)return api("/api/refresh",{host:s.id}).then(pull,()=>{});openAdd(s)}
 const kept=()=>document.querySelector("[name=keep]:checked").value;
 function keep(v){ // the fields always stay in the page, as password managers want
   if(v)document.querySelector(`[name=keep][value=${v}]`).checked=true;v=kept();$("keephelp").textContent=msg(`keep${v}Help`);$("fields").hidden=v==="Source";
   $("samename").hidden=!server||v!=="Manager"||!all||!all.length;
   for(const[i,a]of[["user","section-bmc username"],["bmc","section-bmc current-password"]]){const t=v==="None"?"off":a;if($(i).getAttribute("autocomplete")!==t)$(i).setAttribute("autocomplete",t);$(i).toggleAttribute("data-1p-ignore",v==="None")}}
-function overview(){
-  const at=document.activeElement&&document.activeElement.dataset.host;$("empty").hidden=all.length>0;
-  $("hosts").replaceChildren(...all.map(s=>{
-    const b=h("button",null,"host"),top=h("span",null,"row");b.type="button";b.dataset.host=s.id;b.setAttribute("aria-pressed",s.id===host);top.append(h("strong",label(s)));b.append(top);
-    if(!s.connected){top.append(h("span",s.busy?msg("connecting"):msg("waiting"),"soft"));if(s.error)b.append(h("span",s.error,"soft"));if(!s.busy)b.append(h("div",msg(s.source?"tryNow":"enterPassword")));
-      b.onclick=()=>fix(s);return b}
-    if(s.source)top.append(h("span",msg(s.user_source===s.source?"fromBoth":"from",s.source==="file"?msg("file"):s.source),"soft"));
-    const grid=h("span",null,"fans"),t=s.rows.filter(r=>r.kind==="temp");top.append(h("span",modeText(s),"soft"));
-    if(t.length){const m=t.reduce((a,c)=>c.value>a.value?c:a);top.append(h("span",msg("hottest",m.name,m.value),"soft"))}
-    for(const r of s.rows.filter(r=>r.kind==="fan")){const d=h("span",null,"fan"),bar=h("span",null,"bar"),f=h("i");f.style.width=(r.percent||0)+"%";bar.append(f);
-      d.append(h("span",r.name),h("b",r.percent==null?"–":r.percent+"%"),bar,h("span",r.value.toLocaleString()+" RPM"));grid.append(d)}
-    b.append(grid,h("span",s.error?msg("readFailed",s.error):s.percent_ok?msg("pwm",clock(s.percent_ok,true)):s.percent_error?msg("noPwm",s.percent_error):msg("readingPwm"),"soft"));
-    if(s.rejected&&!s.busy)b.append(h("div",msg(s.source?"tryNow":"enterPassword")));
-    b.onclick=()=>{if(s.rejected)fix(s);if(host===s.id||busy)return;choose(s.id);pull()};return b}));
-  if(at!=null)for(const b of $("hosts").children)if(b.dataset.host===at)b.focus()}
+
+/* ---- the list on the left ---- */
+function list(){
+  const at=document.activeElement&&document.activeElement.dataset.host,make=(id,kids,label)=>{const b=h("button",null,"entry",...kids);b.type="button";b.dataset.host=id;if(String(host)===String(id))b.setAttribute("aria-current","page");b.title=label;
+    b.onclick=()=>{if(busy)return;choose(id==="null"?null:+id);render();pull()};return b};
+  const on=all.filter(s=>s.connected&&!s.error&&!s.rejected).length;
+  $("list").replaceChildren(make("null",[h("i",null,"home"),h("span",null,"who",h("b",msg("overview")),h("small",msg("count",all.length,on)))],msg("overview")),
+    ...all.map(s=>{const b=brief(s),live=b.state==="ok"||b.state==="hot";
+      const e=make(s.id,[mark(b),h("span",null,"who",h("b",short(s)),h("small",live?s.ip+" · "+b.word:(s.model?s.ip+" · ":"")+b.word)),
+        h("span",null,"vals",h("b",live&&b.top?b.top.value+"°":"–",b.state==="hot"?"hot":""),h("small",live?(b.fan==null?"–":b.fan+"%"):""))],`${short(s)} ${s.ip}, ${b.word}`);e.classList.add("sub",b.state);return e}));
+  if(at!=null)for(const b of $("list").children)if(b.dataset.host===at)b.focus()}
+
+/* ---- the right side ---- */
 function render(){
-  overview();$("detail").hidden=!st;if(!st)return;
-  $("which").textContent=msg("details",label({...st,connected:true}));
+  if(!all)return;list();const s=all.find(x=>x.id===host),b=s&&brief(s);
+  $("empty").hidden=all.length>0;$("overview").hidden=host!=null||!all.length;$("detail").hidden=!st;$("waiting").hidden=!(s&&!s.connected);
+  $("which").textContent=s?short(s):msg("overview");$("subtitle").textContent=s?[s.connected?s.vendor:"",s.ip,s.source?msg(s.user_source===s.source?"fromBoth":"from",s.source==="file"?msg("file"):s.source):""].filter(Boolean).join(" · "):all.length?msg("count",all.length,all.filter(x=>x.connected&&!x.error).length):"";
+  $("console").hidden=$("remove").hidden=!s;if(s){$("console").href="https://"+(s.ip.includes(":")?`[${s.ip}]`:s.ip)+"/";$("remove").hidden=!!s.source;$("remove").disabled=busy||s.busy}
+  if(host==null&&all.length)Design.overview($("overview"),all);
+  if(s&&!s.connected){$("waitword").textContent=b.word;$("waiterror").textContent=s.error||"";$("retry").textContent=msg(s.source?"tryNow":"enterPassword");$("retry").hidden=s.busy;$("retry").onclick=()=>fix(s)}
+  const tooHot=(st?[st]:host==null?all:[]).filter(x=>x.hot&&x.hot.length);
+  show("hot",tooHot.map(x=>(st?"":short(x)+" ("+x.ip+"): ")+msg(x.can_control&&x.mode!=="auto"?"hotAuto":"hotCheck",x.hot.join(", "))).join(" "));
+  show("error",st&&st.error?msg("readFailed",st.error):"");if(!st)return;
+  $("error").classList.toggle("act",!!s.rejected);
   const now=st.rows.filter(r=>r.percent!=null).map(r=>r.percent);if(seeded!==host&&now.length){seeded=host;$("num").value=$("range").value=Math.round(avg(now))} // the slider starts at the current percentage
-  $("console").href="https://"+(st.ip.includes(":")?`[${st.ip}]`:st.ip)+"/";
-  show("hot",st.hot.length?msg(st.can_control&&st.mode!=="auto"?"hotAuto":"hotCheck",st.hot.join(", ")):"");
-  show("error",st.error?msg("readFailed",st.error):"");
-  $("mode").textContent=modeText(st);
   $("reason").textContent=st.reason+(st.can_control&&st.mode==="unknown"?" "+msg("unknownHelp"):"");
-  $("controls").hidden=!st.can_control;$("gate").hidden=st.auto_proven;$("auto").disabled=$("remove").disabled=busy;$("remove").hidden=all.some(s=>s.id===host&&s.source);
-  for(const i of["range","num","fixed"])$(i).disabled=busy||!st.auto_proven;
+  $("controls").hidden=!st.can_control;$("gate").hidden=st.auto_proven;$("auto").disabled=busy;for(const i of["range","num","fixed"])$(i).disabled=busy||!st.auto_proven;
   if(!busy)$("message").textContent=note||st.message;$("when").textContent=st.last_ok?msg("updated",clock(st.last_ok,true),st.every):msg("first");
-  $("rows").replaceChildren(...st.rows.map(r=>{const tr=h("tr"),f=v=>v==null?"–":v.toLocaleString();for(const v of[r.name,f(r.value),r.unit,r.percent==null?"–":r.percent+"%",r.status,f(r.fault_min),f(r.warn_min),f(r.warn_max),f(r.fault_max)])tr.append(h("td",v));if(st.hot.includes(r.name))tr.children[1].className="hot";return tr}));
-  draw()}
+  $("pwm").textContent=st.percent_ok?msg("pwm",clock(st.percent_ok,true)):st.percent_error?msg("noPwm",st.percent_error):msg("readingPwm");
+  $("rows").replaceChildren(...st.rows.map(r=>{const tr=h("tr");for(const v of[r.name,num(r.value),r.unit,r.percent==null?"–":r.percent+"%",r.status,num(r.fault_min),num(r.warn_min),num(r.warn_max),num(r.fault_max)])tr.append(h("td",v));if(st.hot.includes(r.name))tr.children[1].className="hot";return tr}));
+  Design.server(st,brief({...st,connected:true}));draw()}
+function draw(){if(st)Design.charts(window_())}
 async function pull(){
   const my=++turn;
   try{const s=await api("/api/state"+(host==null?"":`?host=${host}&since=${next}`));if(my!==turn)return;
     show("lost","");all=s.hosts;$("keepbox").hidden=!server;$("savedbox").hidden=!s.can_remember;keep();$("stopnote").textContent=s.stop_note;
-    if(s.detail){hist.push(...s.detail.history);if(hist.length>9000)hist.splice(0,hist.length-9000);next=s.detail.next;st=s.detail}
-    else{st=null;const f=all.find(x=>x.connected);if(f&&f.id!==host){choose(f.id);return pull()}}
-    if(!all.length)$("adding").open=true;render()}
+    if(!picked&&all.length===1){choose(all[0].id);return pull()} // with one server, start there
+    if(host!=null&&!all.some(x=>x.id===host))host=null;
+    if(s.detail){hist.push(...s.detail.history);if(hist.length>9000)hist.splice(0,hist.length-9000);next=s.detail.next;st=s.detail}else st=null;
+    render()}
   catch(e){if(my!==turn)return;if(e.status===401&&server)return enter();show("lost",say(e));for(const i of["auto","fixed","range","num"])$(i).disabled=true}}
 async function act(path,body,text){busy=true;note="";render();$("message").textContent=text;const id=host;try{await api(path,{...body,host:id})}catch(e){note=say(e)}busy=false;await pull()}
 $("auto").onclick=()=>{$("confirm").hidden=true;act("/api/auto",{},msg("goingAuto"))};
-$("range").oninput=()=>{$("num").value=$("range").value;$("confirm").hidden=true};$("num").oninput=()=>{$("range").value=$("num").value;$("confirm").hidden=true};
+$("range").oninput=()=>{$("num").value=$("range").value;$("confirm").hidden=true;Design.moved&&Design.moved()};$("num").oninput=()=>{$("range").value=$("num").value;$("confirm").hidden=true;Design.moved&&Design.moved()};
 $("fixed").onclick=()=>{const n=+$("num").value;if($("num").value===""||!Number.isInteger(n)||n<0||n>100){$("message").textContent=msg("whole");return}
   ask(msg("askFixed",st.ip,n)+(n<20?" "+msg("low"):""),msg("yes"),()=>act("/api/fixed",{percent:n},msg("goingFixed",n)))};
-$("remove").onclick=()=>ask(msg("removeAsk",st.ip),msg("yesRemove"),()=>act("/api/remove",{},""));
+$("remove").onclick=()=>{const s=all.find(x=>x.id===host);$("sureask").textContent=msg("removeAsk",s.ip);$("sure").showModal()};
+$("sureyes").onclick=async()=>{$("sure").close();const id=host;try{await api("/api/remove",{host:id});host=null;st=null}catch(e){note=say(e)}pull()};
 $("no").onclick=()=>{$("confirm").hidden=true};$("refresh").onclick=()=>act("/api/refresh",{},msg("refreshing")).then(()=>setTimeout(pull,1500));$("span").onchange=draw;
-$("lang").onchange=()=>{lang=$("lang").value;try{localStorage.setItem("fanctl-lang",lang)}catch(e){}note="";$("confirm").hidden=true;words();if(!$("app").hidden)pull()};
+for(const e of document.querySelectorAll(".lang"))e.onchange=()=>{lang=e.value;try{localStorage.setItem("fanctl-lang",lang)}catch(e){}note="";$("confirm").hidden=true;words();fold(document.body.classList.contains("folded"));if(!$("app").hidden)pull()};
+$("menu").onclick=()=>drawer(!document.body.classList.contains("open"));$("scrim").onclick=()=>drawer(false);$("fold").onclick=()=>fold(!document.body.classList.contains("folded"));
+addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false)});
+for(const i of["addopen","addfirst"])$(i).onclick=()=>{drawer(false);openAdd()};
+for(const b of document.querySelectorAll("[data-close]"))b.onclick=()=>b.closest("dialog").close();
 for(const i of document.querySelectorAll("[name=keep]"))i.onchange=()=>keep();
 $("user").oninput=()=>{const m=/^.+@(\d+\.\d+\.\d+\.\d+|[0-9a-f]*:[0-9a-f:]+)$/i.exec($("user").value.trim());if(m)$("ip").value=m[1]}; // name@IP, as a password manager fills it in
 $("addform").onsubmit=async e=>{e.preventDefault();if(server&&kept()==="Source")return;$("connect").disabled=true;$("adderror").textContent=msg("connecting");
   const ip=$("ip").value.trim(),full=$("user").value.trim()||"root",user=full.endsWith("@"+ip)?full.slice(0,-ip.length-1):full;$("user").value=full; // what a password manager saves
-  try{const r=await api("/api/connect",{ip,user,password:$("bmc").value,remember:server&&kept()==="Saved"});for(const i of["bmc","ip","user"])$(i).value="";$("adderror").textContent=msg("connected");$("adding").open=false;choose(r.host)}
+  try{const r=await api("/api/connect",{ip,user,password:$("bmc").value,remember:server&&kept()==="Saved"});for(const i of["bmc","ip","user"])$(i).value="";$("adderror").textContent="";$("adding").close();choose(r.host)}
   catch(x){$("adderror").textContent=say(x)}$("connect").disabled=false;pull()};
 const sender=(form,box,make)=>{$(form).onsubmit=async e=>{e.preventDefault();const b=$(form).querySelector("button");b.disabled=true;$(box).textContent="";
   try{const[path,body]=make();await api(path,body);for(const i of $(form).querySelectorAll("input"))if(!i.readOnly)i.value="";await enter()}catch(x){$(box).textContent=say(x)}b.disabled=false}};
 sender("setupform","setuperror",()=>{if($("new1").value!==$("new2").value)throw new Error(msg("differ"));return["/api/setup",{code:$("code").value,password:$("new1").value}]});
 sender("loginform","loginerror",()=>["/api/login",{password:$("pass").value}]);
-$("logout").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}choose(null);enter()};
+$("logout").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}choose(null);picked=false;enter()};
+let sized=0;addEventListener("resize",()=>{cancelAnimationFrame(sized);sized=requestAnimationFrame(()=>{if(st&&!$("detail").hidden){Design.server(st,brief({...st,connected:true}));draw()}})});
 async function enter(){
   clearInterval(timer);turn++;let state="ok";
-  if(server){try{const s=await api("/api/session");state=s.state;key=s.key||"";show("lost","")}catch(e){show("lost",say(e));timer=setInterval(enter,5000);return}}
-  $("setupform").hidden=state!=="setup";$("loginform").hidden=state!=="login";$("app").hidden=state!=="ok";$("app").style.display=state==="ok"?"grid":"none";$("logout").hidden=!server||state!=="ok";
+  if(server){try{const s=await api("/api/session");state=s.state;key=s.key||"";show("closed","");show("lost","")}catch(e){$("door").hidden=!$("app").hidden;for(const i of["closed","lost"])show(i,say(e));timer=setInterval(enter,5000);return}}
+  $("setupform").hidden=state!=="setup";$("loginform").hidden=state!=="login";$("app").hidden=state!=="ok";$("door").hidden=state==="ok";$("logout").hidden=!server||state!=="ok";
   if(state==="ok"){await pull();clearInterval(timer);timer=setInterval(pull,3000)}else $(state==="setup"?"code":"pass").focus()}
-words();enter();
+words();try{if(localStorage.getItem("fanctl-fold"))fold(true)}catch(e){}enter();
 </script>
 </body>
 </html>

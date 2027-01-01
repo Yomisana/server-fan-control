@@ -8,7 +8,7 @@ import sys
 import threading
 import webbrowser
 
-from . import __version__, sources
+from . import __version__, brand, sources
 from .hub import Hub
 from .i18n import Problem, T
 from .ipmi import find_ipmitool, parse_sdr
@@ -156,7 +156,7 @@ def serve(a):
     server, _ = make_server(hub, login, ("", a.listen), None if a.http else certificate(a.data))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     hub.start_sources()
-    print("server-fan-control %s, port %d (%s)" % (__version__, a.listen, "http" if a.http else "https"))
+    print("%s %s, port %d (%s)" % (T(*brand.NAME), __version__, a.listen, "http" if a.http else "https"))
     if login.code:
         print(T("第一次使用：打開網頁，輸入這個設定碼：%s", "First start: open the page and enter this setup code: %s", login.code))
     sys.stdout.flush()

@@ -29,7 +29,7 @@ This project is not affiliated with, endorsed by or supported by Dell or any oth
 
 A machine that is not known to support fan control never gets a control command. Percentages can be read from Dell servers only.
 
-Tried on real hardware so far: a PowerEdge R720 with iDRAC7 firmware 2.65, for readings, percentages, automatic and fixed speeds. Everything else was tested with simulators. Reports from other models are welcome.
+Tried on real hardware so far: a PowerEdge R720 with iDRAC7 firmware 2.65, for readings, percentages, automatic and fixed speeds. That was with the version that runs on one computer. The Docker version runs on a virtual machine and is used with the same server. Everything else was tested with simulators. Reports from other models are welcome.
 
 ## Run it on your LAN with Docker
 

@@ -1,0 +1,31 @@
+
+Sensor Type : POWER
+<Sensor Name>                   <Status>                 <Type>
+PS1 Status                      Present                  AC
+PS2 Status                      Present                  AC
+
+Sensor Type : TEMPERATURE
+<Sensor Name>            <Status>    <Reading> <lc> <uc>  <lnc>[R/W]  <unc>[R/W]
+[Key = iDRAC.Embedded.1#SystemBoardInletTemp]
+System Board Inlet Temp       Ok      21C      -7C  47C      3C [Y]      42C [Y]
+
+[Key = iDRAC.Embedded.1#CPU1Temp]
+CPU1 Temp                     Ok      50C      3C   99C      8C [N]      94C [N]
+
+Sensor Type : FAN
+<Sensor Name>                   <Status>    <Reading>   <lc>        <uc>        <PWM %>
+System Board Fan1               Ok          5280RPM     600RPM      NA          33%
+System Board Fan2               Ok          5280RPM     600RPM      NA          33%
+System Board Fan3               Ok          5160RPM     600RPM      NA          33%
+System Board Fan4               Ok          5040RPM     600RPM      NA          33%
+System Board Fan5               Ok          5280RPM     600RPM      NA          33%
+System Board Fan6               Ok          5280RPM     600RPM      NA          33%
+
+Sensor Type : VOLTAGE
+<Sensor Name>                   <Status>    <Reading>           <lc>        <uc>
+CPU1 VCORE PG                   Ok          Good                NA          NA
+PS1 Voltage 1                   Ok          116.00V             NA          NA
+
+Sensor Type : REDUNDANCY
+<Sensor Name>                   <Status>                 <Type>
+System Board Fan Redundancy     Full Redundant           Fan

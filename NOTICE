@@ -1,0 +1,16 @@
+server-fan-control
+
+This project is a derivative of dell_fans_controller, a Windows tool licensed under the Apache License 2.0:
+
+  https://github.com/cw1997/dell_fans_controller      original project by cw1997
+  https://github.com/jiafeng5513/dell_fans_controller  fork by jiafeng5513, on which this project is based
+
+The fork's About window reads "Code by jiafeng5513, fork from cw1997", and its assembly information reads "Copyright © 2020".
+
+What was changed:
+
+- Rewritten in Python. No C# file and none of the bundled Dell or ipmitool binaries is included.
+- Kept: the three Dell raw IPMI commands for fan control, the sensor reading, and the functions of the window.
+- Added: a web page with login, more than one server, recognition of vendor and model, read-only mode for unsupported
+  machines, fan percentages, charts, CSV logs, and a lock that requires a working return to automatic first.
+- Changed: passwords are not kept in plain text and not passed on a command line.

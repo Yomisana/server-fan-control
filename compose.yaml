@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# LAN use only. Do not forward this port from your router or publish it on the internet.
+services:
+  fans:
+    build: .
+    image: server-fan-control
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    environment:
+      TZ: UTC             # for the log files, for example Asia/Taipei
+      FANCTL_LANG: en     # language of the container log: en or zh
+    # command: ["--on-stop", "keep"]   # keep a fixed speed when the service stops
+    volumes:
+      - data:/data
+    # Time to put fixed fans back on automatic when the service stops
+    stop_grace_period: 2m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  data:

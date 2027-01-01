@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+# Never commit data of a running copy
+data/
+fan-logs/
+fanctl.json
+*.pem
+known_hosts
+*.csv

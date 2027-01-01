@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server fans</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f6;--card:#fff;--ink:#191919;--soft:#666;--line:#e2e2e2;--accent:#1b64be;--bad:#b3261e;--badbg:#fdecea;--warnbg:#fff4d6;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101010;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#333;--accent:#6aabf1;--bad:#ff9d94;--badbg:#3a1714;--warnbg:#3a2f10;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 6px}p{margin:0}.soft{color:var(--soft);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.warn{background:var(--warnbg);border-radius:8px;padding:8px 12px;margin:10px 0}.bad{background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 12px;font-weight:600}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 12px;min-height:38px}
+button{cursor:pointer}button.main{background:#1b64be;border-color:#1b64be;color:#fff}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input[type=range]{flex:1 1 180px;padding:0;border:0;accent-color:#257de0}input[type=number]{width:84px}input[type=password],input.t{width:100%}label.f{display:block;font-size:13px;color:var(--soft)}label.f input{display:block;color:var(--ink);font-size:16px;margin-top:2px}form{display:grid;gap:10px}.narrow{max-width:420px;width:100%;margin:6vh auto 0}.quiet{border-color:var(--line)}
+.hosts{display:grid;gap:12px}.host{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--card);cursor:pointer}.host[aria-pressed=true]{border:2px solid var(--accent);padding:11px}
+.fans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 16px;margin:10px 0}.fan b{font-size:20px;font-variant-numeric:tabular-nums}.fan span{display:block;font-size:13px;color:var(--soft)}
+.fan .bar{height:6px;border-radius:3px;background:var(--line);margin:3px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.mode{font-size:19px;font-weight:650}a{color:var(--accent)}
+#curve svg{max-width:640px}svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--soft);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin-top:4px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.legend i.dot{width:9px;height:9px;border-radius:50%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--soft);font-weight:500}th:first-child,td:first-child{text-align:left}td.hot{color:var(--bad);font-weight:700}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--soft);border-radius:8px;padding:7px 10px;font-size:13px;z-index:9;box-shadow:0 3px 12px #0003}#tip i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
+</style>
+</head>
+<body data-mode="__MODE__">
+<main>
+<header class="row" style="justify-content:space-between">
+ <h1 data-t="title"></h1>
+ <div class="row"><select id="lang" aria-label="Language / 語言"><option value="zh">繁體中文</option><option value="en">English</option></select><button id="logout" class="quiet" data-t="logout" hidden></button></div>
+</header>
+<p class="bad" id="lost" role="alert" hidden></p>
+
+<form class="card narrow" id="setupform" hidden>
+ <h2 data-t="setupTitle"></h2><p class="soft" data-t="setupHelp"></p>
+ <label class="f"><span data-t="code"></span><input class="t" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+ <label class="f"><span data-t="newPassword"></span><input type="password" id="new1" autocomplete="new-password" minlength="10" required></label>
+ <label class="f"><span data-t="again"></span><input type="password" id="new2" autocomplete="new-password" required></label>
+ <button class="main" data-t="setup"></button><p id="setuperror" role="alert"></p>
+</form>
+<form class="card narrow" id="loginform" hidden>
+ <h2 data-t="loginTitle"></h2>
+ <label class="f"><span data-t="loginPassword"></span><input type="password" id="pass" autocomplete="current-password" required></label>
+ <button class="main" data-t="login"></button><p id="loginerror" role="alert"></p>
+</form>
+
+<div id="app" style="display:grid;gap:14px" hidden>
+<section class="card"><h2 data-t="servers"></h2><div class="hosts" id="hosts"></div><p class="soft" id="empty" data-t="empty" hidden></p></section>
+<details class="card" id="adding"><summary data-t="add" style="cursor:pointer;font-weight:600"></summary>
+ <form id="addform" style="max-width:460px;margin-top:10px">
+  <label class="f"><span data-t="ip"></span><input class="t" id="ip" autocomplete="off" inputmode="decimal" spellcheck="false" required></label>
+  <label class="f"><span data-t="user"></span><input class="t" id="user" value="root" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+  <label class="f"><span data-t="bmcPassword"></span><input type="password" id="bmc" autocomplete="off" required></label>
+  <label id="rememberbox" style="display:flex;gap:8px;align-items:flex-start;font-size:14px" hidden><input type="checkbox" id="remember" style="min-height:0;margin-top:4px"><span data-t="remember"></span></label>
+  <button class="main" id="connect" data-t="connect"></button><p id="adderror" role="status"></p>
+ </form>
+</details>
+<div id="detail" style="display:grid;gap:14px" hidden>
+<div class="row" style="justify-content:space-between"><h2 id="which" style="font-size:17px;margin:0"></h2><div class="row"><a id="console" target="_blank" rel="noreferrer noopener" data-t="console"></a><button id="remove" class="quiet" data-t="remove"></button></div></div>
+<p class="bad" id="hot" role="alert" hidden></p>
+<p class="bad" id="error" role="alert" hidden></p>
+<section class="card" aria-labelledby="ctl">
+ <h2 id="ctl" data-t="control"></h2>
+ <p class="mode" id="mode"></p>
+ <p class="soft" id="reason"></p>
+ <div id="controls" hidden>
+  <p class="warn"><span data-t="warn"></span> <span id="stopnote"></span></p>
+  <div class="row">
+   <button id="auto" class="main" data-t="toAuto"></button>
+   <input type="range" id="range" min="0" max="100" value="30" data-a="percent">
+   <input type="number" id="num" min="0" max="100" value="30" data-a="percent">%
+   <button id="fixed" data-t="fixed"></button>
+  </div>
+  <p class="soft" id="gate" style="margin-top:8px" data-t="gate"></p>
+ </div>
+ <div id="confirm" class="warn" hidden><p id="ask"></p><div class="row" style="margin-top:8px"><button id="yes"></button><button id="no" data-t="no"></button></div></div>
+ <p id="message" role="status" style="margin-top:8px"></p>
+</section>
+<div class="row">
+ <label><span data-t="range"></span> <select id="span"><option value="600" data-t="r10"></option><option value="3600" selected data-t="r60"></option><option value="0" data-t="rAll"></option></select></label>
+ <button id="refresh" data-t="refresh"></button><span class="soft" id="when"></span>
+</div>
+<div class="two">
+ <section class="card"><h2 data-t="fans"></h2><div id="fans"></div></section>
+ <section class="card"><h2 data-t="temps"></h2><div id="temps"></div></section>
+</div>
+<section class="card"><h2 id="curvetitle"></h2><p class="soft" data-t="curveHelp"></p><div id="curve"></div></section>
+<section class="card"><h2 data-t="sensors"></h2><div class="scroll"><table><thead><tr><th data-t="name"></th><th data-t="value"></th><th data-t="unit"></th><th>PWM</th><th data-t="status"></th><th data-t="faultMin"></th><th data-t="warnMin"></th><th data-t="warnMax"></th><th data-t="faultMax"></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</div>
+</div>
+</main>
+<div id="tip" hidden></div>
+<script nonce="__NONCE__">
+"use strict";
+const WORDS={"title":["伺服器風扇","Server fans"],
+"console":["打開管理網頁","Open management page"],
+"logout":["登出","Log out"],
+"setupTitle":["設定登入密碼","Set a login password"],
+"setupHelp":["設定碼在服務的紀錄裡。用 Docker 的話，執行 docker compose logs 就看得到。","The setup code is in the log of the service. With Docker, run docker compose logs to see it."],
+"code":["設定碼","Setup code"],
+"newPassword":["新的登入密碼，至少 10 個字","New login password, at least 10 characters"],
+"again":["再輸入一次","Repeat it"],
+"differ":["兩次輸入的密碼不一樣。","The two passwords are different."],
+"setup":["設定並登入","Save and log in"],
+"loginTitle":["登入","Log in"],
+"loginPassword":["登入密碼","Login password"],
+"login":["登入","Log in"],
+"servers":["所有主機","All servers"],
+"empty":["還沒有主機。在下面輸入管理介面的 IP，就會認出機型。","No servers yet. Enter a management IP address below, and the model is recognized."],
+"add":["加一台主機","Add a server"],
+"ip":["管理介面的 IP（iDRAC 等）","Management IP address (such as iDRAC)"],
+"user":["帳號","User name"],
+"bmcPassword":["密碼","Password"],
+"remember":["記住這個密碼。它會用你的登入密碼加密後存在這個服務裡。服務重新啟動後，要有人登入才會再連線。","Remember this password. It is stored by this service, encrypted with your login password. After the service restarts, it connects again once somebody logs in."],
+"connect":["連線","Connect"],
+"connecting":["連線中，可能要十幾秒…","Connecting. This can take a while…"],
+"connected":["已連上。","Connected."],
+"enterPassword":["輸入密碼連線","Enter password"],
+"remove":["從清單移除","Remove from the list"],
+"removeAsk":["要把 {0} 從清單移除嗎？存過的密碼也會刪除。","Remove {0} from the list? A saved password is deleted too."],
+"waiting":["還沒連線","Not connected"],
+"details":["{0} 的詳細資料","Details of {0}"],
+"control":["風扇控制","Fan control"],
+"warn":["固定轉速不會跟著溫度變化。設太低時，伺服器可能過熱。","A fixed speed does not follow the temperature. If it is too low, the server can overheat."],
+"auto":["自動","Automatic"],
+"toAuto":["恢復自動","Automatic"],
+"fixed":["固定轉速","Fixed speed"],
+"percent":["固定轉速百分比","Fixed speed in percent"],
+"gate":["先按一次「恢復自動」，確認這台機器回得去自動，才能固定轉速。","Press Automatic once first. A fixed speed is allowed only after this machine has shown that it goes back to automatic."],
+"yes":["確定固定","Yes, fix it"],
+"yesRemove":["確定移除","Yes, remove it"],
+"no":["取消","Cancel"],
+"range":["顯示範圍","Range"],
+"r10":["最近 10 分鐘","Last 10 minutes"],
+"r60":["最近 1 小時","Last hour"],
+"rAll":["全部","All"],
+"refresh":["立刻更新","Refresh now"],
+"fans":["風扇轉速（RPM）","Fan speed (RPM)"],
+"temps":["溫度（°C）","Temperature (°C)"],
+"curveCpu":["最熱的 CPU，溫度對平均轉速","Hottest CPU: temperature against average fan speed"],
+"curveAny":["最熱的感測器，溫度對平均轉速","Hottest sensor: temperature against average fan speed"],
+"curveHelp":["每個點是一次讀數。點越多，越看得出這台機器實際的風扇曲線。","Each dot is one reading. With more dots, the real fan curve of this machine shows."],
+"sensors":["感測器","Sensors"],
+"name":["名稱","Name"],
+"value":["讀數","Reading"],
+"unit":["單位","Unit"],
+"status":["狀態","Status"],
+"faultMin":["故障下限","Fault min"],
+"warnMin":["警告下限","Warning min"],
+"warnMax":["警告上限","Warning max"],
+"faultMax":["故障上限","Fault max"],
+"two":["累積兩筆讀數後會畫出來。","Drawn after two readings."],
+"fixedAt":["固定在 {0}%","Fixed at {0}%"],
+"max":["最高","Highest"],
+"mean":["平均","Average"],
+"min":["最低","Lowest"],
+"none":["還沒有讀數。","No readings yet."],
+"before":["啟動前就有的設定","Setting from before the start"],
+"noModel":["讀不到型號","unknown model"],
+"readOnly":["只顯示數據","Read-only"],
+"unknownMode":["還不知道是自動還是固定","Automatic or fixed is not known yet"],
+"hottest":["最高溫 {0} {1}°C","Hottest: {0} {1}°C"],
+"readFailed":["讀取失敗：{0}","Reading failed: {0}"],
+"pwm":["百分比是伺服器回報的 PWM 值，{0} 更新","Percentages are PWM values reported by the server, updated at {0}"],
+"noPwm":["讀不到百分比：{0}","No percentages: {0}"],
+"readingPwm":["正在讀百分比…","Reading percentages…"],
+"hotAuto":["{0} 已經到警告溫度。請立刻按「恢復自動」。","{0} reached the warning temperature. Press Automatic now."],
+"hotCheck":["{0} 已經到警告溫度。請檢查散熱。","{0} reached the warning temperature. Check the cooling."],
+"unknownHelp":["伺服器不會回報目前的模式，別的工具可能已經鎖定轉速。","The server does not report its current mode, and another tool may have fixed the speed."],
+"updated":["{0} 更新，每 {1} 秒一次","Updated at {0}, every {1} seconds"],
+"first":["等第一次讀數…","Waiting for the first reading…"],
+"lost":["連不上這個工具，這一頁暫時不會更新。","This tool can't be reached, so the page is not updating."],
+"failed":["失敗了，請再試一次。","That failed. Try again."],
+"goingAuto":["正在恢復自動…","Going back to automatic…"],
+"goingFixed":["正在固定到 {0}%…","Setting {0}%…"],
+"refreshing":["正在更新…","Refreshing…"],
+"whole":["請輸入 0 到 100 的整數。","Enter a whole number from 0 to 100."],
+"askFixed":["要把 {0} 的全部風扇固定在 {1}% 嗎？","Fix all fans of {0} at {1}%?"],
+"low":["這個轉速很低，請盯著溫度。","That is slow, so watch the temperature."]};
+const $=id=>document.getElementById(id),NS="http://www.w3.org/2000/svg",server=document.body.dataset.mode==="server";
+let key=new URLSearchParams(location.search).get("k")||"",hist=[],next=0,all=null,st=null,busy=false,note="",host=null,turn=0,seeded=null,timer=0;
+let lang=(()=>{try{const v=localStorage.getItem("fanctl-lang");if(v==="zh"||v==="en")return v}catch(e){}return navigator.language.toLowerCase().startsWith("zh")?"zh":"en"})();
+const msg=(k,...a)=>WORDS[k][lang==="zh"?0:1].replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const el=(n,a={},t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e};
+const h=(n,t,c)=>{const e=document.createElement(n);if(t!=null)e.textContent=t;if(c)e.className=c;return e};
+const show=(id,t)=>{$(id).textContent=t||"";$(id).hidden=!t};
+const clock=(t,s)=>new Date(t*1000).toLocaleTimeString(lang==="zh"?"zh-TW":"en",{hour12:false,hour:"2-digit",minute:"2-digit",...(s?{second:"2-digit"}:{})});
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function ticks(lo,hi,n){const raw=(hi-lo)/n||1,p=10**Math.floor(Math.log10(raw)),s=[1,2,5,10].map(x=>x*p).find(x=>x>=raw),o=[];for(let v=Math.floor(lo/s)*s;v<hi+s*.999;v+=s)o.push(+v.toFixed(6));return o}
+function thin(a,n){if(a.length<=n)return a;const s=(a.length-1)/(n-1);return Array.from({length:n},(_,i)=>a[Math.round(i*s)])}
+function tip(ev,head,items){const t=$("tip");t.replaceChildren(h("div",head,"soft"));for(const[c,v,n]of items){const d=h("div"),i=h("i");i.style.background=c;d.append(i,h("strong",v),document.createTextNode(" "+n));t.append(d)}
+  t.hidden=false;const b=t.getBoundingClientRect();t.style.left=Math.max(4,Math.min(ev.clientX+14,innerWidth-b.width-6))+"px";t.style.top=Math.max(4,Math.min(ev.clientY+14,innerHeight-b.height-6))+"px"}
+const W=500,H=230,L=46,R=10,T=10,B=26;
+function frame(box,x0,x1,ys,xt,label){
+  const lo=ys[0],hi=ys[ys.length-1],s=el("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":label});
+  const X=v=>L+(v-x0)/((x1-x0)||1)*(W-L-R),Y=v=>H-B-(v-lo)/((hi-lo)||1)*(H-T-B);
+  for(const v of ys){s.append(el("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:"var(--line)"}),el("text",{x:L-6,y:Y(v)+4,"text-anchor":"end"},v.toLocaleString()))}
+  for(const[v,t]of xt)s.append(el("text",{x:X(v),y:H-8,"text-anchor":X(v)<L+20?"start":X(v)>W-R-24?"end":"middle"},t));
+  box.replaceChildren(s);return{s,X,Y}}
+function legend(box,items,dot){const d=h("div",null,"legend");for(const[c,n]of items){const x=h("span"),i=h("i",null,dot?"dot":"");i.style.background=c;x.append(i,document.createTextNode(n));d.append(x)}box.append(d)}
+function lines(id,pts,series,unit,zero){
+  const box=$(id);pts=thin(pts,400);const all=pts.flatMap(p=>series.map(s=>s.get(p)).filter(v=>v!=null));
+  if(pts.length<2||!all.length){box.replaceChildren(h("p",msg("two"),"soft"));return}
+  const x0=pts[0].t,x1=pts[pts.length-1].t,ys=ticks(zero?0:Math.min(...all),Math.max(...all),4);
+  const g=frame(box,x0,x1,ys,[0,.5,1].map(f=>[x0+(x1-x0)*f,clock(x0+(x1-x0)*f,x1-x0<300)]),series.map(s=>s.name).join(", "));
+  for(const s of series){let d="",on=false;for(const p of pts){const v=s.get(p);if(v==null){on=false;continue}d+=(on?"L":"M")+g.X(p.t).toFixed(1)+" "+g.Y(v).toFixed(1);on=true}
+    g.s.append(el("path",{d,fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round"}))}
+  const c=el("line",{y1:T,y2:H-B,stroke:"var(--soft)",visibility:"hidden"});g.s.append(c);
+  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),t=x0+((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(x1-x0);
+    const p=pts.reduce((a,q)=>Math.abs(q.t-t)<Math.abs(a.t-t)?q:a);c.setAttribute("x1",g.X(p.t));c.setAttribute("x2",g.X(p.t));c.setAttribute("visibility","visible");
+    tip(e,clock(p.t,true)+(p.mode==="fixed"?" · "+msg("fixedAt",p.percent):""),series.filter(s=>s.get(p)!=null).map(s=>[s.color,Math.round(s.get(p)).toLocaleString()+" "+unit,s.name]))};
+  g.s.onpointerleave=()=>{c.setAttribute("visibility","hidden");$("tip").hidden=true};
+  legend(box,series.map(s=>[s.color,s.name]))}
+function draw(){
+  if(!st)return;const span=+$("span").value,last=hist.length?hist[hist.length-1].t:0,pts=hist.filter(p=>!span||p.t>=last-span);
+  const names=k=>st.rows.filter(r=>r.kind===k).map(r=>r.name),fans=names("fan"),temps=names("temp"),col=i=>`var(--s${i+1})`;
+  const each=ns=>ns.map((n,i)=>({name:n,color:col(i),get:p=>p.v[n]}));
+  const group=ns=>[[msg("max"),a=>Math.max(...a)],[msg("mean"),avg],[msg("min"),a=>Math.min(...a)]].map(([n,f],i)=>({name:n,color:col(i),get:p=>{const a=ns.map(x=>p.v[x]).filter(v=>v!=null);return a.length?f(a):null}}));
+  lines("fans",pts,fans.length>8?group(fans):each(fans),"RPM",true);lines("temps",pts,temps.length>8?group(temps):each(temps),"°C",false);
+  const cpu=temps.filter(n=>/^CPU/i.test(n)),use=cpu.length?cpu:temps,what=msg(cpu.length?"curveCpu":"curveAny");$("curvetitle").textContent=what;
+  const dots=thin(pts.map(p=>{const t=use.map(n=>p.v[n]).filter(v=>v!=null),f=fans.map(n=>p.v[n]).filter(v=>v!=null);return t.length&&f.length?{x:Math.max(...t),y:avg(f),p}:null}).filter(Boolean),800),box=$("curve");
+  if(!dots.length){box.replaceChildren(h("p",msg("none"),"soft"));return}
+  const xt=ticks(Math.min(...dots.map(d=>d.x))-1,Math.max(...dots.map(d=>d.x))+1,5),ys=ticks(0,Math.max(...dots.map(d=>d.y)),4),g=frame(box,xt[0],xt[xt.length-1],ys,xt.map(v=>[v,v+"°C"]),what);
+  const kinds={auto:[msg("auto"),"var(--s1)"],fixed:[msg("fixed"),"var(--s2)"],unknown:[msg("before"),"var(--s3)"]};
+  for(const d of dots)g.s.append(el("circle",{cx:g.X(d.x),cy:g.Y(d.y),r:4,fill:kinds[d.p.mode][1],stroke:"var(--card)","stroke-width":1}));
+  g.s.onpointermove=e=>{const b=g.s.getBoundingClientRect(),k=W/b.width,x=(e.clientX-b.left)*k,y=(e.clientY-b.top)*k,q=dots.map(d=>[Math.hypot(g.X(d.x)-x,g.Y(d.y)-y),d]).reduce((a,c)=>c[0]<a[0]?c:a);
+    if(q[0]>24){$("tip").hidden=true;return}const d=q[1];tip(e,clock(d.p.t,true),[[kinds[d.p.mode][1],Math.round(d.y).toLocaleString()+" RPM",`${d.x}°C · ${kinds[d.p.mode][0]}`]])};
+  g.s.onpointerleave=()=>{$("tip").hidden=true};
+  legend(box,Object.keys(kinds).filter(k=>dots.some(d=>d.p.mode===k)).map(k=>[kinds[k][1],kinds[k][0]]),true)}
+
+async function api(path,body){
+  const post=body!==undefined,r=await fetch(path,{method:post?"POST":"GET",headers:{"X-Fan-Key":key,"X-Fan-Lang":lang,...(post?{"Content-Type":"application/json"}:{})},body:post?JSON.stringify(body):undefined});
+  const j=await r.json();if(!r.ok){const e=new Error(j.error||msg("failed"));e.status=r.status;throw e}return j}
+const say=e=>e instanceof TypeError?msg("lost"):e.message;
+function words(){document.documentElement.lang=lang==="zh"?"zh-Hant":"en";document.title=msg("title");$("lang").value=lang;
+  for(const e of document.querySelectorAll("[data-t]"))e.textContent=msg(e.dataset.t);for(const e of document.querySelectorAll("[data-a]"))e.setAttribute("aria-label",msg(e.dataset.a))}
+const label=s=>s.connected?`${s.vendor} ${s.model||msg("noModel")} (${s.ip})`:s.ip;
+const modeText=s=>!s.can_control?msg("readOnly"):s.mode==="auto"?msg("auto"):s.mode==="fixed"?msg("fixedAt",s.percent):msg("unknownMode");
+function ask(text,yes,go){$("ask").textContent=text;$("yes").textContent=yes;$("confirm").hidden=false;$("yes").onclick=()=>{$("confirm").hidden=true;go()};$("yes").focus()}
+function choose(id){host=id;hist=[];next=0;note="";st=null;$("confirm").hidden=true}
+function overview(){
+  const at=document.activeElement&&document.activeElement.dataset.host;$("empty").hidden=all.length>0;
+  $("hosts").replaceChildren(...all.map(s=>{
+    const b=h("button",null,"host"),top=h("span",null,"row");b.type="button";b.dataset.host=s.id;b.setAttribute("aria-pressed",s.id===host);top.append(h("strong",label(s)));b.append(top);
+    if(!s.connected){top.append(h("span",s.busy?msg("connecting"):msg("waiting"),"soft"));if(s.error)b.append(h("span",s.error,"soft"));if(!s.busy)b.append(h("div",msg("enterPassword")));
+      b.onclick=()=>{if(s.busy)return;$("adding").open=true;$("ip").value=s.ip;$("user").value=s.user;$("remember").checked=s.saved;$("bmc").focus()};return b}
+    const grid=h("span",null,"fans"),t=s.rows.filter(r=>r.kind==="temp");top.append(h("span",modeText(s),"soft"));
+    if(t.length){const m=t.reduce((a,c)=>c.value>a.value?c:a);top.append(h("span",msg("hottest",m.name,m.value),"soft"))}
+    for(const r of s.rows.filter(r=>r.kind==="fan")){const d=h("span",null,"fan"),bar=h("span",null,"bar"),f=h("i");f.style.width=(r.percent||0)+"%";bar.append(f);
+      d.append(h("span",r.name),h("b",r.percent==null?"–":r.percent+"%"),bar,h("span",r.value.toLocaleString()+" RPM"));grid.append(d)}
+    b.append(grid,h("span",s.error?msg("readFailed",s.error):s.percent_ok?msg("pwm",clock(s.percent_ok,true)):s.percent_error?msg("noPwm",s.percent_error):msg("readingPwm"),"soft"));
+    b.onclick=()=>{if(host===s.id||busy)return;choose(s.id);pull()};return b}));
+  if(at!=null)for(const b of $("hosts").children)if(b.dataset.host===at)b.focus()}
+function render(){
+  overview();$("detail").hidden=!st;if(!st)return;
+  $("which").textContent=msg("details",label({...st,connected:true}));
+  const now=st.rows.filter(r=>r.percent!=null).map(r=>r.percent);if(seeded!==host&&now.length){seeded=host;$("num").value=$("range").value=Math.round(avg(now))} // the slider starts at the current percentage
+  $("console").href="https://"+(st.ip.includes(":")?`[${st.ip}]`:st.ip)+"/";
+  show("hot",st.hot.length?msg(st.can_control&&st.mode!=="auto"?"hotAuto":"hotCheck",st.hot.join(", ")):"");
+  show("error",st.error?msg("readFailed",st.error):"");
+  $("mode").textContent=modeText(st);
+  $("reason").textContent=st.reason+(st.can_control&&st.mode==="unknown"?" "+msg("unknownHelp"):"");
+  $("controls").hidden=!st.can_control;$("gate").hidden=st.auto_proven;$("auto").disabled=$("remove").disabled=busy;
+  for(const i of["range","num","fixed"])$(i).disabled=busy||!st.auto_proven;
+  if(!busy)$("message").textContent=note||st.message;$("when").textContent=st.last_ok?msg("updated",clock(st.last_ok,true),st.every):msg("first");
+  $("rows").replaceChildren(...st.rows.map(r=>{const tr=h("tr"),f=v=>v==null?"–":v.toLocaleString();for(const v of[r.name,f(r.value),r.unit,r.percent==null?"–":r.percent+"%",r.status,f(r.fault_min),f(r.warn_min),f(r.warn_max),f(r.fault_max)])tr.append(h("td",v));if(st.hot.includes(r.name))tr.children[1].className="hot";return tr}));
+  draw()}
+async function pull(){
+  const my=++turn;
+  try{const s=await api("/api/state"+(host==null?"":`?host=${host}&since=${next}`));if(my!==turn)return;
+    show("lost","");all=s.hosts;$("rememberbox").hidden=!s.can_remember;$("rememberbox").style.display=s.can_remember?"flex":"none";$("stopnote").textContent=s.stop_note;
+    if(s.detail){hist.push(...s.detail.history);if(hist.length>9000)hist.splice(0,hist.length-9000);next=s.detail.next;st=s.detail}
+    else{st=null;const f=all.find(x=>x.connected);if(f&&f.id!==host){choose(f.id);return pull()}}
+    if(!all.length)$("adding").open=true;render()}
+  catch(e){if(my!==turn)return;if(e.status===401&&server)return enter();show("lost",say(e));for(const i of["auto","fixed","range","num"])$(i).disabled=true}}
+async function act(path,body,text){busy=true;note="";render();$("message").textContent=text;const id=host;try{await api(path,{...body,host:id})}catch(e){note=say(e)}busy=false;await pull()}
+$("auto").onclick=()=>{$("confirm").hidden=true;act("/api/auto",{},msg("goingAuto"))};
+$("range").oninput=()=>{$("num").value=$("range").value;$("confirm").hidden=true};$("num").oninput=()=>{$("range").value=$("num").value;$("confirm").hidden=true};
+$("fixed").onclick=()=>{const n=+$("num").value;if($("num").value===""||!Number.isInteger(n)||n<0||n>100){$("message").textContent=msg("whole");return}
+  ask(msg("askFixed",st.ip,n)+(n<20?" "+msg("low"):""),msg("yes"),()=>act("/api/fixed",{percent:n},msg("goingFixed",n)))};
+$("remove").onclick=()=>ask(msg("removeAsk",st.ip),msg("yesRemove"),()=>act("/api/remove",{},""));
+$("no").onclick=()=>{$("confirm").hidden=true};$("refresh").onclick=()=>act("/api/refresh",{},msg("refreshing")).then(()=>setTimeout(pull,1500));$("span").onchange=draw;
+$("lang").onchange=()=>{lang=$("lang").value;try{localStorage.setItem("fanctl-lang",lang)}catch(e){}note="";$("confirm").hidden=true;words();if(!$("app").hidden)pull()};
+$("addform").onsubmit=async e=>{e.preventDefault();$("connect").disabled=true;$("adderror").textContent=msg("connecting");
+  try{const r=await api("/api/connect",{ip:$("ip").value,user:$("user").value,password:$("bmc").value,remember:$("remember").checked});$("bmc").value="";$("ip").value="";$("adderror").textContent=msg("connected");$("adding").open=false;choose(r.host)}
+  catch(x){$("adderror").textContent=say(x)}$("connect").disabled=false;pull()};
+const sender=(form,box,make)=>{$(form).onsubmit=async e=>{e.preventDefault();const b=$(form).querySelector("button");b.disabled=true;$(box).textContent="";
+  try{const[path,body]=make();await api(path,body);for(const i of $(form).querySelectorAll("input"))i.value="";await enter()}catch(x){$(box).textContent=say(x)}b.disabled=false}};
+sender("setupform","setuperror",()=>{if($("new1").value!==$("new2").value)throw new Error(msg("differ"));return["/api/setup",{code:$("code").value,password:$("new1").value}]});
+sender("loginform","loginerror",()=>["/api/login",{password:$("pass").value}]);
+$("logout").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}choose(null);enter()};
+async function enter(){
+  clearInterval(timer);turn++;let state="ok";
+  if(server){try{const s=await api("/api/session");state=s.state;key=s.key||"";show("lost","")}catch(e){show("lost",say(e));timer=setInterval(enter,5000);return}}
+  $("setupform").hidden=state!=="setup";$("loginform").hidden=state!=="login";$("app").hidden=state!=="ok";$("app").style.display=state==="ok"?"grid":"none";$("logout").hidden=!server||state!=="ok";
+  if(state==="ok"){await pull();clearInterval(timer);timer=setInterval(pull,3000)}else $(state==="setup"?"code":"pass").focus()}
+words();enter();
+</script>
+</body>
+</html>
